@@ -6,11 +6,11 @@ import { Button, Card, EmptyState, Input, Text } from '@/components/ui'
 import { Screen } from '@/components/layout/Screen'
 import { colors, space } from '@/theme'
 import { estimateCalories } from '../calories'
-import { ExerciseCard } from '../components/ExerciseCard'
+import { ExerciseCard, type SupersetInfo } from '../components/ExerciseCard'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { RestTimer } from '../components/RestTimer'
 import { SessionTimer, useElapsedSeconds } from '../components/SessionTimer'
-import { session, sessionTotals, useWorkoutSession, type WorkoutSession } from '../session/store'
+import { session, sessionTotals, useWorkoutSession, type SessionExercise, type WorkoutSession } from '../session/store'
 import { WORKOUT_CATEGORIES } from '../types'
 import { useUnits } from '../units'
 
@@ -28,6 +28,7 @@ function Live({ s }: { s: WorkoutSession }) {
   const cat = WORKOUT_CATEGORIES.find((c) => c.value === s.category)
   const totals = sessionTotals(s, units.toKg)
   const kcal = estimateCalories(s.category, units.weightKg, seconds / 60)
+  const supersets = supersetInfo(s.exercises)
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -35,7 +36,7 @@ function Live({ s }: { s: WorkoutSession }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <Pressable onPress={() => router.back()} hitSlop={10}><Ionicons name="chevron-down" size={26} color={colors.text} /></Pressable>
           <View style={{ flex: 1 }}>
-            <Text variant="label" tone="accent">{s.category}</Text>
+            <Text variant="label" tone="accent" numberOfLines={1}>{s.templateName ? `${s.templateName} · ${s.category}` : s.category}</Text>
             <SessionTimer startedAt={s.startedAt} endedAt={s.endedAt} />
           </View>
           <Button size="sm" title="Finish" onPress={() => { session.finish(); router.push('/workout/finish') }} />
@@ -59,7 +60,7 @@ function Live({ s }: { s: WorkoutSession }) {
           <EmptyState title="No exercises yet" hint="Add your first exercise and tick each set as you go. A rest timer starts automatically." />
         )}
 
-        {s.exercises.map((e) => <ExerciseCard key={e.key} item={e} weightUnit={units.weightUnit} distanceUnit={units.distanceUnit} />)}
+        {s.exercises.map((e) => <ExerciseCard key={e.key} item={e} weightUnit={units.weightUnit} distanceUnit={units.distanceUnit} superset={supersets.get(e.key)} />)}
 
         <Button variant="secondary" title="+ Add exercise" onPress={() => setPicking(true)} />
         <Button variant="ghost" title="Discard workout" onPress={() => { session.discard(); router.replace('/workout') }} />
@@ -86,4 +87,24 @@ function Metric({ value, label }: { value: string; label: string }) {
       <Text variant="caption" tone="muted">{label}</Text>
     </View>
   )
+}
+
+/** Consecutive exercises sharing a superset group → labels A, B … and who rests / who is next. */
+function supersetInfo(exercises: SessionExercise[]) {
+  const out = new Map<string, SupersetInfo>()
+  let label = 0
+  for (let i = 0; i < exercises.length; ) {
+    const g = exercises[i].superset
+    let j = i + 1
+    while (g != null && j < exercises.length && exercises[j].superset === g) j++
+    if (j - i > 1) {
+      const name = String.fromCharCode(65 + (label++ % 26))
+      for (let k = i; k < j; k++) {
+        const last = k === j - 1
+        out.set(exercises[k].key, { label: name, last, next: last ? undefined : exercises[k + 1].exercise.name })
+      }
+    }
+    i = j
+  }
+  return out
 }

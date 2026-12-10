@@ -10,6 +10,8 @@ export interface SessionSet {
   duration: string // seconds
   distance: string // km or mi
   done: boolean
+  /** Template targets shown as placeholders (and used if the set is ticked with empty cells). */
+  target?: { reps?: string; weight?: string; duration?: string }
 }
 
 export interface SessionExercise {
@@ -17,6 +19,10 @@ export interface SessionExercise {
   exercise: Pick<Exercise, 'id' | 'name' | 'muscle_group' | 'tracking'>
   notes: string
   sets: SessionSet[]
+  /** Rest after a set (template value); defaults to 90 s. */
+  restSec?: number
+  /** Consecutive exercises with the same group form a superset (alternate sets, rest after the last one). */
+  superset?: number | null
 }
 
 export interface WorkoutSession {
@@ -26,6 +32,27 @@ export interface WorkoutSession {
   exercises: SessionExercise[]
   distance: string // whole-session distance for running/cycling/walking
   restEndsAt: number | null
+  /** Set when the session was started from a template (rotation advance, "Save as template" naming). */
+  templateId?: string | null
+  templateName?: string | null
+}
+
+/** What startFromTemplate needs (kept structural so the plans feature can pass its templates directly). */
+export interface SessionTemplateInput {
+  id: string
+  name: string
+  category: WorkoutCategory
+  exercises: {
+    exercise: SessionExercise['exercise']
+    target_sets: number
+    target_reps: number | null
+    target_weight_kg: number | null
+    target_duration_sec: number | null
+    rest_sec: number
+    superset_group: number | null
+    /** Progression suggestion for today (kg); falls back to target_weight_kg. */
+    suggested_weight_kg?: number | null
+  }[]
 }
 
 const KEY = 'repulse:active-workout'
@@ -54,10 +81,36 @@ export async function hydrateSession() {
 }
 
 const update = (fn: (s: WorkoutSession) => WorkoutSession) => state && save(fn(state))
-const newSet = (prev?: SessionSet): SessionSet => ({ key: uid(), reps: prev?.reps ?? '', weight: prev?.weight ?? '', duration: prev?.duration ?? '', distance: prev?.distance ?? '', done: false })
+const newSet = (prev?: SessionSet): SessionSet => ({ key: uid(), reps: prev?.reps ?? '', weight: prev?.weight ?? '', duration: prev?.duration ?? '', distance: prev?.distance ?? '', done: false, target: prev?.target })
+
+const str = (n: number | null | undefined) => (n == null ? undefined : String(n))
 
 export const session = {
   start: (category: WorkoutCategory) => save({ category, startedAt: new Date().toISOString(), endedAt: null, exercises: [], distance: '', restEndsAt: null }),
+  /** Pre-fills the template's exercises with N empty sets whose targets show as placeholders. `toKg` converts kg → the user's unit. */
+  startFromTemplate: (template: SessionTemplateInput, toKg = 1) => {
+    const weight = (kg: number | null | undefined) => (kg == null ? undefined : String(Math.round((kg / toKg) * 4) / 4))
+    save({
+      category: template.category,
+      startedAt: new Date().toISOString(),
+      endedAt: null,
+      distance: '',
+      restEndsAt: null,
+      templateId: template.id,
+      templateName: template.name,
+      exercises: template.exercises.map((e) => {
+        const target = { reps: str(e.target_reps), weight: weight(e.suggested_weight_kg ?? e.target_weight_kg), duration: str(e.target_duration_sec) }
+        return {
+          key: uid(),
+          exercise: e.exercise,
+          notes: '',
+          restSec: e.rest_sec,
+          superset: e.superset_group,
+          sets: Array.from({ length: Math.max(1, e.target_sets) }, () => ({ key: uid(), reps: '', weight: '', duration: '', distance: '', done: false, target })),
+        }
+      }),
+    })
+  },
   discard: () => save(null),
   finish: () => update((s) => ({ ...s, endedAt: s.endedAt ?? new Date().toISOString(), restEndsAt: null })),
   resume: () => update((s) => ({ ...s, endedAt: null })),

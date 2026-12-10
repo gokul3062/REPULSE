@@ -43,7 +43,7 @@ export function SuccessRing({ size = 140, stroke = 8 }: { size?: number; stroke?
 }
 
 /** Generic animated progress ring (0..1) – used by dashboards later. */
-export function ProgressRing({ value, size = 64, stroke = 6, children }: { value: number; size?: number; stroke?: number; children?: React.ReactNode }) {
+export function ProgressRing({ value, size = 64, stroke = 6, color = colors.accent, trackColor = colors.surface3, children }: { value: number; size?: number; stroke?: number; color?: string; trackColor?: string; children?: React.ReactNode }) {
   const r = (size - stroke) / 2
   const circumference = 2 * Math.PI * r
   const progress = useSharedValue(0)
@@ -57,8 +57,8 @@ export function ProgressRing({ value, size = 64, stroke = 6, children }: { value
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.surface3} strokeWidth={stroke} fill="none" />
-        <AnimatedCircle cx={size / 2} cy={size / 2} r={r} stroke={colors.accent} strokeWidth={stroke} strokeLinecap="round" fill="none" strokeDasharray={`${circumference} ${circumference}`} animatedProps={animatedProps} />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={trackColor} strokeWidth={stroke} fill="none" />
+        <AnimatedCircle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} strokeLinecap="round" fill="none" strokeDasharray={`${circumference} ${circumference}`} animatedProps={animatedProps} />
       </Svg>
       {children}
     </View>

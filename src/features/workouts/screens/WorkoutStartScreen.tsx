@@ -1,9 +1,13 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
-import { Pressable, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Button, Card, Text } from '@/components/ui'
+import { Glow } from '@/components/motion/Glow'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { TemplateTile } from '@/features/plans/components/TemplateCard'
+import { templateMeta } from '@/features/plans/format'
+import { useStartTemplate, useTemplateGroups, useTodayPlan } from '@/features/plans/hooks'
 import { Screen } from '@/components/layout/Screen'
 import { haptics } from '@/lib/haptics'
 import { colors, radius, space } from '@/theme'
@@ -16,6 +20,10 @@ import { WORKOUT_CATEGORIES, type WorkoutCategory } from '../types'
 export function WorkoutStartScreen() {
   const active = useWorkoutSession()
   const { data: doneToday } = useCheckedInToday()
+  const today = useTodayPlan()
+  const { start: startTemplate, pending } = useStartTemplate()
+  const { mine, builtin } = useTemplateGroups()
+  const carousel = mine.length ? mine : builtin
 
   function start(category: WorkoutCategory) {
     haptics.tap()
@@ -45,7 +53,64 @@ export function WorkoutStartScreen() {
         </Animated.View>
       )}
 
-      <Text variant="label" tone="muted">Choose a type</Text>
+      {!active && today.template && (
+        <Animated.View entering={FadeInDown.springify()}>
+          <Card accent style={{ gap: space(3), overflow: 'hidden' }}>
+            <Glow opacity={0.16} />
+            <Text variant="label" tone="accent">{today.label}</Text>
+            <Text variant="display" numberOfLines={2}>{today.template.name}</Text>
+            <Text tone="muted">{today.template.category} · {templateMeta(today.template)}</Text>
+            <Button
+              title={`Start ${today.template.name}`}
+              icon={<Ionicons name="play" size={18} color={colors.accentText} />}
+              loading={pending === today.template.id}
+              onPress={() => startTemplate(today.template!)}
+            />
+            <Pressable onPress={() => router.push('/workout/plan')} hitSlop={6} style={{ alignSelf: 'center' }}>
+              <Text variant="captionStrong" tone="muted">Change plan</Text>
+            </Pressable>
+          </Card>
+        </Animated.View>
+      )}
+      {!active && !today.isLoading && !today.template && (
+        <Pressable onPress={() => router.push('/workout/plan')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4), borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: pressed ? colors.surface2 : colors.surface })}>
+          <Ionicons name={today.isRest ? 'bed-outline' : 'calendar-outline'} size={22} color={colors.accent} />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">{today.isRest ? 'Rest day' : 'Plan your week'}</Text>
+            <Text variant="caption" tone="muted">{today.isRest ? 'Recover – or try a light guided mobility session.' : 'Pick a routine for each day, or rotate through A / B / C.'}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </Pressable>
+      )}
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text variant="label" tone="muted">{mine.length ? 'Your templates' : 'Popular plans'}</Text>
+        <Pressable onPress={() => router.push('/workout/templates')} hitSlop={8}>
+          <Text variant="captionStrong" tone="accent">Browse plans</Text>
+        </Pressable>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(3) }} style={{ marginHorizontal: -space(4) }} contentInset={{ left: space(4), right: space(4) }}>
+        <View style={{ width: space(1) }} />
+        {carousel.map((t) => <TemplateTile key={t.id} template={t} onPress={() => router.push(`/workout/templates/${t.id}`)} />)}
+        <Pressable onPress={() => router.push('/workout/templates/edit')} style={({ pressed }) => ({ width: 120, minHeight: 132, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: space(2), backgroundColor: pressed ? colors.surface : 'transparent' })}>
+          <Ionicons name="add" size={24} color={colors.accent} />
+          <Text variant="captionStrong">New</Text>
+        </Pressable>
+        <View style={{ width: space(1) }} />
+      </ScrollView>
+
+      <Pressable onPress={() => router.push('/workout/guided')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4), borderRadius: radius.lg, borderWidth: 1, borderColor: pressed ? colors.accent : colors.border, backgroundColor: pressed ? colors.surface2 : colors.surface })}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="home-outline" size={20} color={colors.accent} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">Guided home workouts</Text>
+          <Text variant="caption" tone="muted">7-minute workout, mobility, core + Tabata / EMOM / AMRAP timers. No gym.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+      </Pressable>
+
+      <Text variant="label" tone="muted">Or choose a type</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
         {WORKOUT_CATEGORIES.map((c, i) => (
           <Animated.View key={c.value} entering={FadeInDown.delay(i * 35).springify()} style={{ flexBasis: '30%', flexGrow: 1 }}>
