@@ -1,30 +1,49 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useId } from 'react'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { weekRange } from '@/lib/dates'
-import { createCheckin, createCustomExercise, deleteWorkout, getStreak, getWeekSummary, hasCheckedInToday, listExercises, listFeed, logWorkout } from './api'
-import type { Exercise, NewCheckin } from './types'
+import { createCheckin, createCustomExercise, deleteWorkout, getStreak, getWeekSummary, getWorkout, hasCheckedInToday, listExercises, listFeed, logWorkout } from './api'
+import type { Exercise, FeedCursor, NewCheckin } from './types'
 
 export const workoutKeys = {
+  /** Prefix of every feed query (home feed and per-squad feeds). Invalidate this to refresh all feeds. */
   feed: ['feed'] as const,
+  feedFor: (squadId?: string) => (squadId ? (['feed', 'squad', squadId] as const) : (['feed'] as const)),
+  detail: (id: string) => ['workout', id] as const,
   streak: (userId?: string) => ['streak', userId] as const,
   today: (userId?: string) => ['checked-in-today', userId] as const,
 }
 
-export function useFeed() {
+/**
+ * Paginated feed (15 per page, newest first) with social counts. Home feed by default, or one squad's members.
+ * `data` is the flattened list of loaded items, so callers can keep treating it as an array;
+ * call `fetchNextPage()` while `hasNextPage` to load more.
+ */
+export function useFeed(squadId?: string) {
   const qc = useQueryClient()
+  const channelId = useId()
   useEffect(() => {
-    // Live updates whenever someone in my squads posts.
+    // Live updates whenever someone in my squads posts (RLS decides which inserts reach me).
     const channel = supabase
-      .channel('feed')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'workout_checkins' }, () => qc.invalidateQueries({ queryKey: workoutKeys.feed }))
+      .channel(`feed:${squadId ?? 'all'}:${channelId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'workout_checkins' }, () => qc.invalidateQueries({ queryKey: workoutKeys.feedFor(squadId) }))
       .subscribe()
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [qc])
-  return useQuery({ queryKey: workoutKeys.feed, queryFn: () => listFeed() })
+  }, [qc, squadId, channelId])
+  return useInfiniteQuery({
+    queryKey: workoutKeys.feedFor(squadId),
+    queryFn: ({ pageParam }) => listFeed({ cursor: pageParam, squadId }),
+    initialPageParam: null as FeedCursor | null,
+    getNextPageParam: (last) => last.next,
+    select: (data) => data.pages.flatMap((p) => p.items),
+  })
+}
+
+export function useWorkout(id: string) {
+  return useQuery({ queryKey: workoutKeys.detail(id), queryFn: () => getWorkout(id), enabled: !!id })
 }
 
 export function useMyStreak() {

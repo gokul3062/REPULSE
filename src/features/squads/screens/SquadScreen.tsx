@@ -9,11 +9,12 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { ChatPanel } from '@/features/chat/components/ChatPanel'
 import { InvitationManager } from '@/features/invitations/components/InvitationManager'
 import { Leaderboard } from '@/features/leaderboard/components/Leaderboard'
+import { FeedList } from '@/features/workouts/components/FeedList'
 import { colors, space } from '@/theme'
 import { MemberList } from '../components/MemberList'
 import { useLeaveSquad, useSquad, useSquadMembers, useSquadStreak } from '../hooks'
 
-type Tab = 'overview' | 'chat' | 'ranks'
+type Tab = 'overview' | 'feed' | 'chat' | 'ranks'
 
 export function SquadScreen() {
   const { squadId = '' } = useLocalSearchParams<{ squadId: string }>()
@@ -42,6 +43,7 @@ export function SquadScreen() {
         onChange={setTab}
         options={[
           { value: 'overview', label: 'Overview' },
+          { value: 'feed', label: 'Feed' },
           { value: 'chat', label: 'Chat' },
           { value: 'ranks', label: 'Ranks' },
         ]}
@@ -67,6 +69,7 @@ export function SquadScreen() {
           />
         </>
       )}
+      {tab === 'feed' && <FeedList squadId={squadId} emptyTitle="No workouts yet" emptyHint="Nobody in this squad has posted a workout. Log one and set the pace." />}
       {tab === 'chat' && <ChatPanel squadId={squadId} />}
       {tab === 'ranks' && <Leaderboard squadId={squadId} />}
     </Screen>
