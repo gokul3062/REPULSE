@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button, Chip, Input, Spinner, Text } from '@/components/ui'
 import { colors, MAX_WIDTH, radius, space } from '@/theme'
 import { useCreateExercise, useExercises } from '../hooks'
+import { ExerciseInfoSheet, InfoButton } from './ExerciseInfoSheet'
 import type { Exercise, MuscleGroup } from '../types'
 
 const GROUPS: { value: MuscleGroup | 'all'; label: string }[] = [
@@ -25,6 +26,7 @@ export function ExercisePicker({ visible, onClose, onPick }: { visible: boolean;
   const create = useCreateExercise()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<MuscleGroup | 'all'>('all')
+  const [infoId, setInfoId] = useState<string | null>(null)
 
   const list = useMemo(
     () => (data ?? []).filter((e) => (group === 'all' || e.muscle_group === group) && e.name.toLowerCase().includes(query.trim().toLowerCase())),
@@ -61,6 +63,7 @@ export function ExercisePicker({ visible, onClose, onPick }: { visible: boolean;
                   <Text variant="bodyStrong">{item.name}</Text>
                   <Text variant="caption" tone="muted">{item.muscle_group.replace('_', ' ')} · {item.equipment}{item.created_by ? ' · custom' : ''}</Text>
                 </View>
+                <InfoButton label={item.name} onPress={() => setInfoId(item.id)} />
                 <Ionicons name="add-circle" size={24} color={colors.accent} />
               </Pressable>
             )}
@@ -72,6 +75,7 @@ export function ExercisePicker({ visible, onClose, onPick }: { visible: boolean;
           />
         </View>
       </SafeAreaView>
+      <ExerciseInfoSheet exerciseId={infoId} onClose={() => setInfoId(null)} />
     </Modal>
   )
 }

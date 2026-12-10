@@ -28,6 +28,8 @@ export interface Exercise {
   equipment: string
   tracking: Tracking
   created_by: string | null
+  /** Short how-to cue (built-ins have one; custom exercises may not). */
+  instructions?: string | null
 }
 
 export interface Checkin {
