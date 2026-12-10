@@ -21,6 +21,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 13 | Run DB migrations myself | ✅ | 1–4 applied to hosted (4 on 2026-12-10, owner asked); each new wave migration gets applied after it merges |
 | 22 | Plan screen like the openGym reference (schedule/routines, fixed week/rotation, weekday rows, rest rows, mini muscle figures, share) | 🔨 | D builds the screen; M's MiniBody wired into rows at merge; AI "Coach" deferred to Phase 2 (spec: no AI in Phase 1) |
 | 23 | Floating pill tab bar + seasonal decorations (December lights, festival themes; can be turned off) | ⏳ | polish pass after wave 1 merges |
+| 24 | Exercise library like the reference: hundreds of exercises with pictures, body-part chips, by-muscle, progressions ("ladders"), create-your-own with photo | ⏳ | X module; needs owner OK to import the public-domain free-exercise-db (~1 MB JSON, images via CDN) |
 | 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research ✅ `docs/research/user-needs.md`; 19 gap features mapped to modules P, R, W, N, S, E/D follow-ups |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
@@ -34,7 +35,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 
 | Module | Scope | Status |
 |---|---|---|
-| A · Feed social | likes/reactions, comments, reports, pagination, workout detail, squad feed | 🔨 wave 1 |
+| A · Feed social | likes/reactions, comments, reports, pagination, workout detail, squad feed | ✅ merged (76/76 e2e) |
 | B · Progress | charts, streak stats (rest-aware), heatmap calendar, PRs, body weight, steps history | 🔨 wave 1 |
 | D · Plans | templates, weekly plan, guided home workouts, exercise instructions | 🔨 wave 1 |
 | E · Engagement (Home) | XP & levels, daily missions, streak-at-risk, squad pulse + nudges, squad weekly goal, rank gap | 🔨 wave 1 |
@@ -48,6 +49,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ⏳ wave 2 |
 | D2 · Beginner track | 4-week starter programme, form cue cards, "machine busy" swaps | ⏳ wave 2 |
 | A11y · Accessibility | Dynamic Type, labels, reduced motion, colour-blind-safe palette, adaptive tags | ⏳ polish |
+| X · Exercise library | 800+ public-domain exercises with images, body-part/equipment filters, grid/list, by-muscle, ladders, custom exercise photo | ⏳ wave 2 |
 | K · Nutrition | macro goals, food diary, Open Food Facts barcode lookup, BMR/TDEE (Mifflin–St Jeor) | ⏳ wave 3 |
 | N · Notifications | in-app centre, preferences, triggers, push | ⏳ wave 3 |
 | H · Admin | users, squads, reports moderation, settings, stats | ⏳ wave 3 |
