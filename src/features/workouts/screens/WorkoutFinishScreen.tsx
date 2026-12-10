@@ -1,0 +1,73 @@
+import { Ionicons } from '@expo/vector-icons'
+import { Redirect, router } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, View } from 'react-native'
+import { Button, ErrorText, Input, Text } from '@/components/ui'
+import { Screen } from '@/components/layout/Screen'
+import { celebrate } from '@/lib/celebrate'
+import { errorMessage } from '@/lib/errors'
+import { colors, space } from '@/theme'
+import { estimateCalories, formatDuration } from '../calories'
+import { PhotoStep } from '../components/PhotoStep'
+import { useElapsedSeconds } from '../components/SessionTimer'
+import { WorkoutSummary } from '../components/WorkoutSummary'
+import { useLogWorkout } from '../hooks'
+import { session, sessionTotals, useWorkoutSession, type WorkoutSession } from '../session/store'
+import { useUnits } from '../units'
+
+/** Summary + live photo + caption → one atomic post to the squad feed. */
+export function WorkoutFinishScreen() {
+  const s = useWorkoutSession()
+  if (!s) return <Redirect href="/workout" />
+  return <Finish s={s} />
+}
+
+function Finish({ s }: { s: WorkoutSession }) {
+  const units = useUnits()
+  const log = useLogWorkout()
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [caption, setCaption] = useState('')
+  const [gym, setGym] = useState('')
+  const seconds = useElapsedSeconds(s.startedAt, s.endedAt)
+  const totals = sessionTotals(s, units.toKg)
+  const kcal = estimateCalories(s.category, units.weightKg, seconds / 60)
+
+  async function post() {
+    if (!photo) return
+    await log.mutateAsync({ session: s, photoUri: photo, caption, gymName: gym, toKg: units.toKg, toKm: units.toKm })
+    celebrate()
+    session.discard()
+    router.dismissTo('/')
+  }
+
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+        <Pressable onPress={() => { session.resume(); router.back() }} hitSlop={10}><Ionicons name="chevron-back" size={26} color={colors.text} /></Pressable>
+        <View style={{ flex: 1 }}>
+          <Text variant="label" tone="accent">Workout complete</Text>
+          <Text variant="title">{s.category}</Text>
+        </View>
+      </View>
+
+      <WorkoutSummary
+        stats={[
+          { icon: 'time-outline', value: formatDuration(seconds), label: 'Duration' },
+          { icon: 'flame-outline', value: `~${kcal}`, label: units.weightKg ? 'kcal (estimate)' : 'kcal (add weight in profile)' },
+          { icon: 'layers-outline', value: String(totals.sets), label: `Sets · ${totals.exercises} exercises` },
+          { icon: 'barbell-outline', value: Math.round(totals.volumeKg / units.toKg).toLocaleString(), label: `${units.weightUnit} volume` },
+        ]}
+      />
+
+      <Text variant="label" tone="muted">Proof photo</Text>
+      <PhotoStep uri={photo} onChange={setPhoto} />
+
+      <Input placeholder="How did it go? (optional)" value={caption} onChangeText={setCaption} maxLength={280} multiline />
+      <Input placeholder="Gym / location (optional)" value={gym} onChangeText={setGym} maxLength={80} />
+
+      <ErrorText error={log.error ? errorMessage(log.error) : null} />
+      <Button title={photo ? 'Post to squad' : 'Take a photo to post'} disabled={!photo} loading={log.isPending} onPress={post} />
+      <Button variant="ghost" title="Keep training" onPress={() => { session.resume(); router.back() }} />
+    </Screen>
+  )
+}

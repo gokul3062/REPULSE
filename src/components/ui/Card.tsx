@@ -1,0 +1,11 @@
+import { StyleSheet, View, type ViewProps } from 'react-native'
+import { colors, radius, space } from '@/theme'
+
+export function Card({ style, accent, ...rest }: ViewProps & { accent?: boolean }) {
+  return <View {...rest} style={[styles.card, accent && styles.accent, style]} />
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4) },
+  accent: { borderColor: 'rgba(183, 243, 74, 0.35)', backgroundColor: '#141A0F' },
+})

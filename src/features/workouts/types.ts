@@ -1,0 +1,60 @@
+import type { Ionicons } from '@expo/vector-icons'
+
+type IconName = keyof typeof Ionicons.glyphMap
+
+/** Workout categories (spec §5E) with the MET value used for the calorie estimate. Mirrors public.workout_met(). */
+export const WORKOUT_CATEGORIES = [
+  { value: 'Strength', icon: 'barbell', met: 5.0, logsExercises: true },
+  { value: 'Cardio', icon: 'heart', met: 7.0, logsExercises: true },
+  { value: 'Running', icon: 'walk', met: 9.8, logsExercises: false },
+  { value: 'Walking', icon: 'footsteps', met: 3.5, logsExercises: false },
+  { value: 'Cycling', icon: 'bicycle', met: 7.5, logsExercises: false },
+  { value: 'Yoga', icon: 'leaf', met: 2.5, logsExercises: false },
+  { value: 'HIIT', icon: 'flash', met: 8.0, logsExercises: true },
+  { value: 'Functional', icon: 'fitness', met: 6.0, logsExercises: true },
+  { value: 'Sports', icon: 'football', met: 7.0, logsExercises: false },
+  { value: 'Other', icon: 'ellipsis-horizontal', met: 5.0, logsExercises: true },
+] as const satisfies readonly { value: string; icon: IconName; met: number; logsExercises: boolean }[]
+
+export type WorkoutCategory = (typeof WORKOUT_CATEGORIES)[number]['value']
+
+export type MuscleGroup = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core' | 'full_body' | 'cardio'
+export type Tracking = 'weight_reps' | 'reps' | 'duration' | 'distance_duration'
+
+export interface Exercise {
+  id: string
+  name: string
+  muscle_group: MuscleGroup
+  equipment: string
+  tracking: Tracking
+  created_by: string | null
+}
+
+export interface Checkin {
+  id: string
+  user_id: string
+  photo_path: string
+  caption: string | null
+  category: string | null
+  gym_name: string | null
+  duration_min: number | null
+  calories_kcal: number | null
+  distance_km: number | null
+  total_volume_kg: number
+  total_sets: number
+  is_sample: boolean
+  local_date: string
+  created_at: string
+  display_name: string
+  avatar_url: string | null
+  photo_url: string | null
+}
+
+/** Quick photo-only check-in (no session). */
+export interface NewCheckin {
+  photoUri: string
+  caption?: string
+  category?: string
+  gymName?: string
+  durationMin?: number
+}
