@@ -36,3 +36,6 @@ supabase/.branches
 
 # local test accounts (never commit)
 .test-accounts.local.json
+
+# agent worktrees
+.claude/worktrees/

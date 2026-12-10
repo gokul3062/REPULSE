@@ -19,7 +19,9 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 11 | Check every screen at iPhone size; fix clipped content / tab bar | ✅ | custom tab bar; ongoing per module |
 | 12 | Commit + push after tasks when >100 changes | ✅ | standing rule |
 | 13 | Run DB migrations myself | ✅ | 1–4 applied to hosted (4 on 2026-12-10, owner asked); each new wave migration gets applied after it merges |
-| 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research running; results become wave 2/3 items |
+| 22 | Plan screen like the openGym reference (schedule/routines, fixed week/rotation, weekday rows, rest rows, mini muscle figures, share) | 🔨 | D builds the screen; M's MiniBody wired into rows at merge; AI "Coach" deferred to Phase 2 (spec: no AI in Phase 1) |
+| 23 | Floating pill tab bar + seasonal decorations (December lights, festival themes; can be turned off) | ⏳ | polish pass after wave 1 merges |
+| 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research ✅ `docs/research/user-needs.md`; 19 gap features mapped to modules P, R, W, N, S, E/D follow-ups |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
 | 16 | Build the complete product — every feature in the master spec, no pauses | 🔨 | waves below |
@@ -41,6 +43,11 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | G · GPS & maps | run/walk/ride route tracking, pace/splits, free map tiles | ⏳ wave 2 |
 | W · Session pro | last-time prefill, −/+ steppers, RIR, inline PR badges, sticky rest bar ±15s, warm-up sets, plate math, timed sets, keep-awake, edit saved session, volume bar, 3-face session rating | ⏳ wave 2 |
 | M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | 🔨 started early (standalone) |
+| R · Squad sessions & history | buddy pairs, "gym together" sessions + RSVP, squad history archive, Squad Wrapped recap | 🔨 started early (standalone) |
+| P · Fair play & wellbeing | effort-normalised leaderboard, sick/injury pause, rank opt-out, per-field privacy, EXIF strip, block/mute, kind-only squads | ⏳ wave 2 (after E + leaderboard merge) |
+| E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ⏳ wave 2 |
+| D2 · Beginner track | 4-week starter programme, form cue cards, "machine busy" swaps | ⏳ wave 2 |
+| A11y · Accessibility | Dynamic Type, labels, reduced motion, colour-blind-safe palette, adaptive tags | ⏳ polish |
 | K · Nutrition | macro goals, food diary, Open Food Facts barcode lookup, BMR/TDEE (Mifflin–St Jeor) | ⏳ wave 3 |
 | N · Notifications | in-app centre, preferences, triggers, push | ⏳ wave 3 |
 | H · Admin | users, squads, reports moderation, settings, stats | ⏳ wave 3 |
