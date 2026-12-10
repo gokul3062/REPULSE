@@ -25,7 +25,7 @@ export function WelcomeScreen() {
     <Screen>
       <Animated.View entering={FadeInDown.duration(500)} style={{ alignItems: 'center', gap: space(4), paddingTop: space(10) }}>
         <Logo size={wide ? 140 : 112} />
-        <Text variant="label" tone="accent" style={{ letterSpacing: 4 }}>MOVE. CONNECT. CONQUER.</Text>
+        <Text variant="label" tone="muted" style={{ letterSpacing: 4 }}>MOVE. CONNECT. CONQUER.</Text>
         <Text variant="display" style={{ textAlign: 'center', fontSize: wide ? 52 : 38, lineHeight: wide ? 58 : 44 }}>
           Don’t just work out.{'\n'}
           <Text variant="display" tone="accent" style={{ fontSize: wide ? 52 : 38 }}>Show up for your squad.</Text>

@@ -88,7 +88,7 @@ export function BarChart({ data, height = 160, goal, goalLabel, color = colors.a
         )}
         {goal != null && goal > 0 && goalLabel && width > 0 && (
           <View pointerEvents="none" style={[styles.goalLabel, { top: Math.max(0, y(goal) - 20) }]}>
-            <Text variant="label" tone="accent">{goalLabel}</Text>
+            <Text variant="label" tone="muted">{goalLabel}</Text>
           </View>
         )}
         <View style={StyleSheet.absoluteFill}>

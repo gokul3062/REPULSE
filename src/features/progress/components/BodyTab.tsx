@@ -107,7 +107,7 @@ function WeightTrend({ entries, today }: { entries: BodyMetric[]; today: string 
     <Card style={{ gap: space(3) }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <View>
-          <Text variant="label" tone="accent">Body weight</Text>
+          <Text variant="label" tone="muted">Body weight</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1.5) }}>
             <Text variant="display">{fmt1(latest.weight_kg / units.toKg)}</Text>
             <Text variant="heading" tone="muted">{units.weightUnit}</Text>

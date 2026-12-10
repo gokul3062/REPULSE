@@ -67,10 +67,10 @@ export function ExerciseInfoSheet({ exerciseId, onClose, fullPage = true }: { ex
               <Button
                 style={{ flex: 1 }}
                 variant="ghost"
-                title="Full page"
+                title="Guided set"
                 onPress={() => {
                   onClose()
-                  router.push(`/exercises/${exerciseId}`)
+                  router.push({ pathname: '/exercises/guide/[id]', params: { id: exerciseId } })
                 }}
               />
             )}

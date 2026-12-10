@@ -30,7 +30,7 @@ export function ComebackCard() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
         {!narrow && <Lottie name="streak" size={56} />}
         <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
-          <Text variant="label" tone="accent">Comeback mode</Text>
+          <Text variant="label" tone="muted">Comeback mode</Text>
           <Text variant="heading">Fresh start.</Text>
           <Text variant="body" tone="muted">
             Your best was {data.longest} days. {restart}

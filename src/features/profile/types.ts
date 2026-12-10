@@ -32,6 +32,7 @@ export interface Profile {
 
 export type ProfilePatch = Partial<
   Pick<Profile, | 'display_name'
+    | 'avatar_url'
     | 'username'
     | 'bio'
     | 'phone'

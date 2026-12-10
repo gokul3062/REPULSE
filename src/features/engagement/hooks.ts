@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useId } from 'react'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import {
@@ -71,6 +71,13 @@ export function useSquadPulse(squadId?: string) {
   return useQuery({ queryKey: engagementKeys.pulse(squadId), queryFn: () => getSquadPulse(squadId!), enabled: !!squadId, staleTime: 30_000 })
 }
 
+/** Pulse for several squads at once (same cache entries as useSquadPulse). */
+export function useSquadPulses(squadIds: string[]) {
+  return useQueries({
+    queries: squadIds.map((id) => ({ queryKey: engagementKeys.pulse(id), queryFn: () => getSquadPulse(id), staleTime: 30_000 })),
+  })
+}
+
 export function useSquadGoal(squadId?: string) {
   return useQuery({ queryKey: engagementKeys.goal(squadId), queryFn: () => getSquadGoal(squadId!), enabled: !!squadId, staleTime: MIN })
 }
@@ -97,10 +104,13 @@ export function useSendNudge() {
 export function useUnreadNudges() {
   const { user } = useAuth()
   const qc = useQueryClient()
+  // Unique per mounted hook: supabase.channel() reuses an existing topic, and a remount/second caller would then
+  // add listeners to an already-subscribed channel ("cannot add postgres_changes callbacks after subscribe()").
+  const channelId = useId()
   useEffect(() => {
     if (!user) return
     const channel = supabase
-      .channel(`nudges:${user.id}`)
+      .channel(`nudges:${user.id}:${channelId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter: `to_user=eq.${user.id}` }, () =>
         qc.invalidateQueries({ queryKey: engagementKeys.nudges(user.id) }),
       )
@@ -108,7 +118,7 @@ export function useUnreadNudges() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [qc, user])
+  }, [qc, user, channelId])
   return useQuery({ queryKey: engagementKeys.nudges(user?.id), queryFn: getUnreadNudges, enabled: !!user, staleTime: 30_000 })
 }
 

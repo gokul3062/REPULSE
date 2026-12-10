@@ -22,3 +22,4 @@ npm run build:web        # static PWA in dist/ (what Vercel deploys)
 
 ## Credits
 - Exercise library (names, steps, start/end pictures): [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas and contributors — released under the [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE) (public domain). Pictures are served from jsDelivr, pinned to one upstream commit. Regenerate the migration with `node scripts/gen-exercise-library.mjs <path-to-exercises.json>`.
+- Avatars: generated on-device with [DiceBear](https://www.dicebear.com) (code MIT) using the **Micah** style ("Avatar Illustration System" by [Micah Lanier](https://dribbble.com/micahlanier)), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Animation (float, blink, sway) is ours.

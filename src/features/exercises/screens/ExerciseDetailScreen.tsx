@@ -8,7 +8,7 @@ import { MiniBody, MUSCLE_LABELS } from '@/features/muscles'
 import { useExerciseHistories } from '@/features/workouts/hooks'
 import { fmtNum, fromKg, lastLine } from '@/features/workouts/session/math'
 import { useUnits } from '@/features/workouts/units'
-import { colors, MAX_WIDTH, radius, space } from '@/theme'
+import { colors, hueAlpha, hues, MAX_WIDTH, radius, space } from '@/theme'
 import { ExerciseFrames } from '../components/ExerciseFrames'
 import { exerciseCaption } from '../components/ExerciseGridCard'
 import { ExerciseThumb } from '../components/ExerciseThumb'
@@ -197,8 +197,23 @@ export function ExerciseDetailScreen() {
         <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', gap: space(6) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>{back}</View>
           <ExerciseFrames frames={frameUrls(ex)} cardio={ex.muscle_group === 'cardio'} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Start guided set"
+            onPress={() => router.push({ pathname: '/exercises/guide/[id]', params: { id: ex.id } })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3.5), borderRadius: radius.lg, backgroundColor: pressed ? colors.surface2 : colors.surface, borderWidth: 1, borderColor: hueAlpha(hues.training, 0.3) })}
+          >
+            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: hues.training }}>
+              <Ionicons name="play" size={20} color={colors.accentText} style={{ marginLeft: 2 }} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text variant="bodyStrong">Guided set</Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>Follow the movement · tempo · voice count</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+          </Pressable>
           <View style={{ gap: space(3) }}>
-            {ex.created_by && <Text variant="label" tone="accent">Your exercise</Text>}
+            {ex.created_by && <Text variant="label" tone="muted">Your exercise</Text>}
             <Text variant="title">{ex.name}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
               {meta.map((m) => <Pill key={m} label={m} />)}

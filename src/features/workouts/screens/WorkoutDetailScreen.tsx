@@ -133,7 +133,7 @@ export function WorkoutDetailScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} onPress={goBack} style={styles.iconBtn}>
           <Ionicons name="chevron-back" size={22} color={colors.text} />
         </Pressable>
-        <Text variant="label" tone="accent">Workout</Text>
+        <Text variant="label" tone="muted">Workout</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Workout options" hitSlop={10} disabled={!workout} onPress={() => setMenuOpen(true)} style={styles.iconBtn}>
           <Ionicons name="ellipsis-horizontal" size={20} color={workout ? colors.text : colors.faint} />
         </Pressable>

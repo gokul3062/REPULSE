@@ -54,7 +54,7 @@ function Finish({ s }: { s: WorkoutSession }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
         <Pressable onPress={() => { session.resume(); router.back() }} hitSlop={10}><Ionicons name="chevron-back" size={26} color={colors.text} /></Pressable>
         <View style={{ flex: 1 }}>
-          <Text variant="label" tone="accent">Workout complete</Text>
+          <Text variant="label" tone="muted">Workout complete</Text>
           <Text variant="title">{s.category}</Text>
         </View>
       </View>

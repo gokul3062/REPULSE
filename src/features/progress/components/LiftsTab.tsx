@@ -68,7 +68,7 @@ export function LiftsTab({ userId }: { userId?: string }) {
           <Card accent style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
             <Lottie name="trophy" size={72} loop={false} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="label" tone="accent">New this week</Text>
+              <Text variant="label" tone="muted">New this week</Text>
               <Text variant="heading">
                 {fresh.length} new {fresh.length === 1 ? 'PR' : 'PRs'}
               </Text>

@@ -7,7 +7,8 @@ import { Button, EmptyState, ErrorText, Input, Skeleton, Text } from '@/componen
 import { useAuth } from '@/features/auth/AuthProvider'
 import { isMuscle, MUSCLE_LABELS } from '@/features/muscles/data'
 import { errorMessage } from '@/lib/errors'
-import { colors, MAX_WIDTH, radius, space } from '@/theme'
+import { colors, hueAlpha, hues, MAX_WIDTH, radius, space } from '@/theme'
+import { BodyBrowse } from '../components/BodyBrowse'
 import { BodyPartChips } from '../components/BodyPartChips'
 import { ExerciseGridCard } from '../components/ExerciseGridCard'
 import { FilterSheet } from '../components/FilterSheet'
@@ -43,12 +44,13 @@ function GridSkeleton({ width }: { width: number }) {
 
 /** /exercises — the exercise library: search, one row of body-part chips, a filter sheet and a 2-column picture grid. */
 export function ExerciseLibraryScreen() {
-  const params = useLocalSearchParams<{ muscle?: string; part?: string; q?: string }>()
+  const params = useLocalSearchParams<{ muscle?: string; part?: string; q?: string; view?: string }>()
   const { user } = useAuth()
   const { width } = useWindowDimensions()
   const { data, isLoading, error, refetch, isRefetching } = useExerciseLibrary()
   const [filter, setFilter] = useState<ExerciseFilter>(() => initialFilter(params))
   const [sheet, setSheet] = useState(false)
+  const [view, setView] = useState<'grid' | 'body'>(params.view === 'body' && !params.muscle ? 'body' : 'grid')
   const deferred = useDeferredValue(filter)
 
   const list = useMemo(() => data ?? [], [data])
@@ -62,7 +64,7 @@ export function ExerciseLibraryScreen() {
   const open = useCallback((e: LibraryExercise) => router.push(`/exercises/${e.id}`), [])
   const renderItem = useCallback(({ item }: { item: LibraryExercise }) => <View style={{ width: column }}><ExerciseGridCard item={item} onPress={open} /></View>, [column, open])
 
-  const summary = filter.muscle ? `${MUSCLE_LABELS[filter.muscle]} · ${results.length}` : `${results.length} exercises`
+  const summary = view === 'body' ? 'Browse by muscle' : filter.muscle ? `${MUSCLE_LABELS[filter.muscle]} · ${results.length}` : `${results.length} exercises`
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -74,6 +76,20 @@ export function ExerciseLibraryScreen() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text variant="title" numberOfLines={1}>Library</Text>
             {!!data && <Text variant="caption" tone="muted" numberOfLines={1}>{summary}</Text>}
+          </View>
+          <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 3, borderRadius: radius.pill, backgroundColor: colors.surface }}>
+            {(['grid', 'body'] as const).map((v) => (
+              <Pressable
+                key={v}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: view === v }}
+                accessibilityLabel={v === 'grid' ? 'Grid view' : 'Browse by muscle'}
+                onPress={() => setView(v)}
+                style={{ width: 38, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: view === v ? colors.accent : 'transparent' }}
+              >
+                <Ionicons name={v === 'grid' ? 'grid-outline' : 'body-outline'} size={17} color={view === v ? colors.accentText : colors.muted} />
+              </Pressable>
+            ))}
           </View>
           <Pressable
             onPress={() => router.push('/exercises/new')}
@@ -87,6 +103,7 @@ export function ExerciseLibraryScreen() {
           </Pressable>
         </View>
 
+        {view === 'grid' && (<>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
           <View style={{ flex: 1 }}>
             <Input
@@ -115,9 +132,30 @@ export function ExerciseLibraryScreen() {
         </View>
 
         <BodyPartChips value={filter.part} onChange={(part) => patch({ part })} showMine={hasMine} bleed={PAD} />
+        {filter.muscle && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${MUSCLE_LABELS[filter.muscle]} filter`}
+            onPress={() => patch({ muscle: null })}
+            style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingLeft: space(3), paddingRight: space(2), height: 32, borderRadius: radius.pill, backgroundColor: hueAlpha(hues.training, 0.16) }}
+          >
+            <Ionicons name="body" size={14} color={hues.training} />
+            <Text variant="captionStrong" style={{ color: hues.training }}>{MUSCLE_LABELS[filter.muscle]}</Text>
+            <Ionicons name="close" size={14} color={hues.training} />
+          </Pressable>
+        )}
+        </>)}
       </View>
 
-      {isLoading ? (
+      {view === 'body' && !isLoading && !error ? (
+        <BodyBrowse
+          list={list}
+          onPick={(muscle) => {
+            setFilter({ ...EMPTY_FILTER, muscle })
+            setView('grid')
+          }}
+        />
+      ) : isLoading ? (
         <GridSkeleton width={column} />
       ) : error ? (
         <View style={{ paddingHorizontal: PAD, gap: space(3), width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>

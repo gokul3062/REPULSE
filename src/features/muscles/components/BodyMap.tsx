@@ -15,6 +15,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path)
 const BACK_DX = 84
 const VB = { x: 10, y: 1, w: BACK_DX + 80, h: 204 }
 export const BODY_MAP_RATIO = VB.w / VB.h
+/** One figure on its own (front or back, both drawn at dx 0). */
+export const SINGLE_VB = { x: 10, y: 1, w: 80, h: 204 }
 
 const SILHOUETTE = colors.silhouette
 const CONTOUR = colors.contour
@@ -81,7 +83,7 @@ const MusclePath = memo(function MusclePath({
   )
 })
 
-function Figure({
+export function Figure({
   figure,
   dx,
   colorFor,
@@ -117,7 +119,7 @@ function Figure({
 }
 
 /**
- * Front + back body map. `values` are 0–1 per muscle; `mode` picks the colour ramp (grey → violet for volume and
+ * Front + back body map. `values` are 0–1 per muscle; `mode` picks the colour ramp (grey → coral for volume and
  * last trained, red → amber → green for recovery). `size` is the height in px. Tapping a muscle highlights it
  * (haptic) and calls `onPressMuscle`; pass `selected` to control the highlight from outside.
  */

@@ -166,7 +166,7 @@ export function Leaderboard({ squadId, onInvite }: { squadId: string; onInvite?:
 
       {mine && myPlace != null && (
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), backgroundColor: colors.accentSurface, borderColor: colors.accentBorder }}>
-          <Text variant="label" tone="accent">Your rank</Text>
+          <Text variant="label" tone="muted">Your rank</Text>
           <Text variant="title" style={{ flex: 1 }}>#{myPlace}</Text>
           <View style={{ alignItems: 'flex-end' }}>
             <Text variant="bodyStrong">{valueOf(mine, board)}</Text>

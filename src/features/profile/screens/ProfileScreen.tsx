@@ -12,10 +12,12 @@ import { useProgression, useStreakWithFreezes } from '@/features/engagement/hook
 import { LevelAvatar } from '@/features/home/components/LevelAvatar'
 import { LevelSheet } from '@/features/home/components/LevelSheet'
 import { PushToggle } from '@/features/notifications/components/PushToggle'
+import { AutoStepsCard } from '@/features/steps/components/AutoStepsCard'
 import { SyncSetup } from '@/features/steps/components/SyncSetup'
 import { errorMessage } from '@/lib/errors'
 import { haptics } from '@/lib/haptics'
 import { colors, onTint, space } from '@/theme'
+import { CharacterPicker } from '../components/CharacterPicker'
 import { useProfile, useUpdateProfile } from '../hooks'
 
 type IconName = keyof typeof Ionicons.glyphMap
@@ -59,6 +61,7 @@ export function ProfileScreen() {
   const [name, setName] = useState('')
   const [goal, setGoal] = useState('')
   const [editing, setEditing] = useState(false)
+  const [picking, setPicking] = useState(false)
   const [levelOpen, setLevelOpen] = useState(false)
 
   // Re-seed the form when a fresh profile arrives (React's "adjust state during render" pattern).
@@ -77,12 +80,12 @@ export function ProfileScreen() {
       <PageHeader eyebrow="Profile" title="You" />
 
       <View style={{ alignItems: 'center', gap: space(3) }}>
-        <LevelAvatar name={profile.display_name} url={profile.avatar_url} progression={progression} onPress={() => setLevelOpen(true)} size={96} />
+        <LevelAvatar name={profile.display_name} url={profile.avatar_url} progression={progression} onPress={() => setLevelOpen(true)} size={104} animated />
         <View style={{ alignItems: 'center', gap: 2, marginTop: space(1), maxWidth: '100%' }}>
           <Text variant="title" numberOfLines={1}>{profile.display_name}</Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>{user?.email}</Text>
           {progression && (
-            <Text variant="captionStrong" tone="accent" numberOfLines={1} style={{ marginTop: space(1) }}>
+            <Text variant="captionStrong" tone="muted" numberOfLines={1} style={{ marginTop: space(1) }}>
               {progression.level_name} · {(progression.xp_for_next - progression.xp_into_level).toLocaleString()} XP to level {progression.level + 1}
             </Text>
           )}
@@ -91,7 +94,7 @@ export function ProfileScreen() {
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
-        <BentoTile tint="lilac" value={totals?.workouts ?? 0} label="Workouts" icon={<Ionicons name="barbell-outline" size={18} color={onTint} />} />
+        <BentoTile tint="peach" value={totals?.workouts ?? 0} label="Workouts" icon={<Ionicons name="barbell-outline" size={18} color={onTint} />} />
         <BentoTile tint="amber" value={streak} label="Day streak" icon={<Ionicons name="flame-outline" size={18} color={onTint} />} />
         <BentoTile tint="mint" value={totals?.minutes ?? 0} format={compact} label="Active minutes" icon={<Ionicons name="time-outline" size={18} color={onTint} />} />
         <BentoTile tint="sky" value={progression?.xp ?? 0} format={compact} label="Total XP" icon={<Ionicons name="sparkles-outline" size={18} color={onTint} />} />
@@ -102,7 +105,13 @@ export function ProfileScreen() {
       <View style={{ gap: space(2) }}>
         <Text variant="label" tone="muted">Settings</Text>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          <Row first icon="person-outline" label="Edit profile" hint={profile.fitness_goal ? `Goal: ${profile.fitness_goal}` : 'Name and fitness goal'} open={editing} onPress={() => setEditing((v) => !v)} />
+          <Row first icon="happy-outline" label="Your avatar" hint="Pick a character your squad sees" open={picking} onPress={() => setPicking((v) => !v)} />
+          {picking && (
+            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: space(4), paddingBottom: space(4) }}>
+              <CharacterPicker name={profile.display_name} current={profile.avatar_url} onDone={() => setPicking(false)} />
+            </Animated.View>
+          )}
+          <Row icon="person-outline" label="Edit profile" hint={profile.fitness_goal ? `Goal: ${profile.fitness_goal}` : 'Name and fitness goal'} open={editing} onPress={() => setEditing((v) => !v)} />
           {editing && (
             <Animated.View entering={FadeIn.duration(200)} style={{ gap: space(4), paddingHorizontal: space(4), paddingBottom: space(4) }}>
               <Input label="Name" value={name} onChangeText={setName} />
@@ -121,11 +130,12 @@ export function ProfileScreen() {
       </View>
 
       <PushToggle />
+      <AutoStepsCard />
       <SyncSetup />
       <Button variant="ghost" icon={<Ionicons name="log-out-outline" size={18} color={colors.danger} />} onPress={signOut}>
         <Text variant="bodyStrong" tone="danger">Sign out</Text>
       </Button>
-      <LevelSheet visible={levelOpen} onClose={() => setLevelOpen(false)} progression={progression} />
+      <LevelSheet visible={levelOpen} onClose={() => setLevelOpen(false)} progression={progression} name={profile?.display_name} avatarUrl={profile?.avatar_url} />
     </Screen>
   )
 }

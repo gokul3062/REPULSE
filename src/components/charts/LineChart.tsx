@@ -84,7 +84,7 @@ export function LineChart({ points, height = 160, color = colors.accent, formatY
         )}
         {goal != null && goalLabel && width > 0 && (
           <View pointerEvents="none" style={[styles.goalLabel, { top: Math.max(0, Math.min(height - 18, sy(goal) - 20)) }]}>
-            <Text variant="label" tone="accent">{goalLabel}</Text>
+            <Text variant="label" tone="muted">{goalLabel}</Text>
           </View>
         )}
       </View>

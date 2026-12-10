@@ -66,7 +66,7 @@ export function RegisterScreen() {
       {valid && invite.data && (
         <>
           <Card accent style={{ gap: space(1) }}>
-            <Text variant="label" tone="accent">You’re invited</Text>
+            <Text variant="label" tone="muted">You’re invited</Text>
             <Text variant="heading">{invite.data.squad_name}</Text>
             {invite.data.inviter_name && <Text variant="caption" tone="muted">Invited by {invite.data.inviter_name}</Text>}
           </Card>

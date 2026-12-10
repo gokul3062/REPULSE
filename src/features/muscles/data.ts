@@ -91,7 +91,7 @@ export function musclesForExercises(list: readonly ExerciseMuscleSource[]): { pr
 // ---------------------------------------------------------------------------------------------------------------
 export const MUSCLE_IDLE = colors.muscleIdle
 
-/** Stops (0–1) for each mode. Balance & last trained: grey → violet. Recovery: red → amber → green. */
+/** Stops (0–1) for each mode. Balance & last trained: grey → coral. Recovery: red → amber → green. */
 export const RAMPS: Record<MuscleMode, { stops: number[]; colors: string[] }> = {
   balance: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, colors.muscleLow, colors.muscleMid, colors.accent] },
   last: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, colors.muscleLow, colors.muscleMid, colors.accent] },

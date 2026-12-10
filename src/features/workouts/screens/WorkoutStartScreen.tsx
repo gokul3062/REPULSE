@@ -8,9 +8,11 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { TemplateTile } from '@/features/plans/components/TemplateCard'
 import { templateMeta } from '@/features/plans/format'
 import { useStartTemplate, useTemplateGroups, useTodayPlan } from '@/features/plans/hooks'
+import { StartHereCard } from '@/features/beginner/StartHereCard'
+import { MiniBody } from '@/features/muscles'
 import { Screen } from '@/components/layout/Screen'
 import { haptics } from '@/lib/haptics'
-import { colors, radius, space } from '@/theme'
+import { colors, hueAlpha, hues, radius, space } from '@/theme'
 import { SessionTimer } from '../components/SessionTimer'
 import { useCheckedInToday } from '../hooks'
 import { session, useWorkoutSession } from '../session/store'
@@ -40,7 +42,7 @@ export function WorkoutStartScreen() {
           <Card accent style={{ gap: space(3) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View>
-                <Text variant="label" tone="accent">In progress · {active.category}</Text>
+                <Text variant="label" tone="muted">In progress · {active.category}</Text>
                 <SessionTimer startedAt={active.startedAt} endedAt={active.endedAt} size="title" />
               </View>
               <Ionicons name="pulse" size={28} color={colors.accent} />
@@ -56,8 +58,8 @@ export function WorkoutStartScreen() {
       {!active && today.template && (
         <Animated.View entering={FadeInDown.springify()}>
           <Card accent style={{ gap: space(3), overflow: 'hidden' }}>
-            <Glow opacity={0.16} />
-            <Text variant="label" tone="accent">{today.label}</Text>
+            <Glow opacity={0.08} />
+            <Text variant="label" tone="muted">{today.label}</Text>
             <Text variant="display" numberOfLines={2}>{today.template.name}</Text>
             <Text tone="muted">{today.template.category} · {templateMeta(today.template)}</Text>
             <Button
@@ -106,6 +108,22 @@ export function WorkoutStartScreen() {
         <View style={{ flex: 1 }}>
           <Text variant="bodyStrong">Guided home workouts</Text>
           <Text variant="caption" tone="muted">7-minute workout, mobility, core + Tabata / EMOM / AMRAP timers. No gym.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+      </Pressable>
+
+      <StartHereCard always compact />
+
+      <Pressable
+        onPress={() => router.push({ pathname: '/exercises', params: { view: 'body' } })}
+        accessibilityRole="button"
+        accessibilityLabel="Train by muscle"
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4), borderRadius: radius.lg, backgroundColor: pressed ? colors.surface2 : colors.surface, borderWidth: 1, borderColor: hueAlpha(hues.training, 0.3) })}
+      >
+        <MiniBody muscles={['quads', 'chest', 'lats']} size={52} />
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">Train by muscle</Text>
+          <Text variant="caption" tone="muted">Tap a muscle on the body – see what’s fresh and every exercise for it.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.faint} />
       </Pressable>

@@ -33,7 +33,7 @@ export function SessionHeader({ title, startedAt, endedAt, kcal, exercises, sets
             <Ionicons name="chevron-down" size={26} color={colors.text} />
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text variant="label" tone="accent" numberOfLines={1}>{title}</Text>
+            <Text variant="label" tone="muted" numberOfLines={1}>{title}</Text>
             <Text variant="heading" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>
               {formatDuration(seconds)}
               <Text variant="caption" tone="muted">{`  ·  ~${kcal(seconds)} kcal`}</Text>

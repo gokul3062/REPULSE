@@ -36,6 +36,7 @@ const ROUTES = [
   ...(squadId ? [`/squads/${squadId}`, `/squads/${squadId}?tab=ranks`] : []),
 ]
 const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password']
+// UI_EVAL='js' — run this in each page after load (e.g. open a sheet) before the screenshots.
 // UI_ONLY=/,/progress — check just these signed-in routes (quick look while iterating; skips public routes).
 const ONLY = process.env.UI_ONLY?.split(',').map((r) => r.trim()).filter(Boolean)
 
@@ -117,6 +118,8 @@ const name = (route, w, n) => `${w}-${route.replace(/[^a-z0-9]+/gi, '_').replace
 async function checkRoute(route, w) {
   errors = []
   await go(route)
+  // UI_EVAL='<js>': run in the page after load (e.g. tap a muscle to open its sheet), then let it settle.
+  if (process.env.UI_EVAL) { await evaluate(process.env.UI_EVAL); await sleep(2500) }
   const landed = await evaluate('location.pathname + location.search')
   const overflow = await evaluate(OVERFLOW_JS)
   const files = []

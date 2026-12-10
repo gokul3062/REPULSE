@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native'
 import { Card, Skeleton, Text } from '@/components/ui'
 import type { RankGap, SquadGoal } from '@/features/engagement/types'
 import { haptics } from '@/lib/haptics'
-import { colors, space } from '@/theme'
+import { colors, hues, space } from '@/theme'
 import { compact } from '../hooks'
 import { ProgressBar } from './ProgressBar'
 
@@ -72,20 +72,20 @@ export function SquadGoalCard({ goal, rank, loading, squadId }: { goal?: SquadGo
   return (
     <Card style={{ gap: space(3) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-        <Ionicons name="people" size={16} color={colors.accent} />
-        <Text variant="label" tone="muted" style={{ flex: 1 }} numberOfLines={1}>{goal.name} · weekly goal</Text>
-        <Text variant="number" tone="accent" style={{ fontSize: 26, lineHeight: 28 }}>{pct}%</Text>
+        <Ionicons name="people" size={16} color={hues.squad} />
+        <Text variant="label" tone="muted" style={{ flex: 1 }} numberOfLines={1}>Squad weekly goal</Text>
+        <Text variant="number" style={{ fontSize: 26, lineHeight: 28, color: hues.squad }}>{pct}%</Text>
       </View>
       <Text variant="heading">{line}</Text>
       <View style={{ gap: space(1.5) }}>
-        <ProgressBar value={goal.workout_target ? goal.workout_days / goal.workout_target : 0} height={12} />
+        <ProgressBar value={goal.workout_target ? goal.workout_days / goal.workout_target : 0} height={10} color={hues.training} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text variant="caption" tone="muted">Workouts</Text>
           <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{goal.workout_days}/{goal.workout_target}</Text>
         </View>
       </View>
       <View style={{ gap: space(1.5) }}>
-        <ProgressBar value={stepPct} height={6} color={colors.accent2} delay={300} />
+        <ProgressBar value={stepPct} height={6} color={hues.steps} delay={300} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text variant="caption" tone="muted">Steps</Text>
           <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{compact(goal.steps)}/{compact(goal.step_target)}</Text>

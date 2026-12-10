@@ -1,7 +1,11 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { View } from 'react-native'
+import { IntroSplash } from '@/components/motion/IntroSplash'
+// Defines the background step-sync task at startup (native only; the web file is a stub).
+import '@/features/steps/autoSteps'
 import { NewAchievementToast } from '@/features/achievements'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { AppProviders } from '@/providers/AppProviders'
@@ -13,6 +17,9 @@ import { colors } from '@/theme'
 
 SplashScreen.preventAutoHideAsync()
 
+/** The lightning intro plays once per app start (module scope survives navigation, not a cold start / reload). */
+let introPlayed = false
+
 const navTheme = {
   ...DarkTheme,
   colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bgElevated, text: colors.text, border: colors.border, primary: colors.accent },
@@ -22,6 +29,11 @@ function RootNavigator() {
   const { session, loading } = useAuth()
   const fontsReady = useAppFonts()
   const ready = !loading && fontsReady
+  const [intro, setIntro] = useState(!introPlayed)
+  const endIntro = useCallback(() => {
+    introPlayed = true
+    setIntro(false)
+  }, [])
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync()
@@ -30,7 +42,7 @@ function RootNavigator() {
   if (!ready) return null
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Protected guard={!!session}>
           <Stack.Screen name="(tabs)" />
@@ -49,7 +61,8 @@ function RootNavigator() {
       </Stack>
       {/* New-badge toast overlays every signed-in screen (needs auth + react-query from AppProviders). */}
       {session && <NewAchievementToast />}
-    </>
+      {intro && <IntroSplash onDone={endIntro} />}
+    </View>
   )
 }
 

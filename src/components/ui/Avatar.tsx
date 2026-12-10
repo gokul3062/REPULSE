@@ -1,22 +1,13 @@
 import { Image } from 'expo-image'
-import { View } from 'react-native'
-import { colors, fonts } from '@/theme'
-import { Text } from './Text'
+import { Character, isCharacterUrl, parseCharacterUrl } from '@/components/avatar/Character'
 
-export function Avatar({ name, url, size = 40 }: { name: string; url?: string | null; size?: number }) {
-  if (url) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: colors.accentDim,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text tone="accent" style={{ fontFamily: fonts.display, fontSize: size * 0.5, lineHeight: size * 0.56 }}>{name.slice(0, 1).toUpperCase()}</Text>
-    </View>
-  )
+/**
+ * Avatar everywhere in the app: an uploaded photo (http/https), the person's chosen illustrated character
+ * (`avatar:<m|f|n>:<seed>`), or – when nothing is set – a gender-neutral character seeded from their name.
+ * `animated` is for the few hero spots (Home, profile, squad pulse); lists stay static.
+ */
+export function Avatar({ name, url, size = 40, animated = false, bare = false, sway = false }: { name: string; url?: string | null; size?: number; animated?: boolean; bare?: boolean; sway?: boolean }) {
+  if (url && !isCharacterUrl(url)) return <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+  const spec = isCharacterUrl(url) ? parseCharacterUrl(url) : { gender: 'n' as const, seed: name || 'athlete' }
+  return <Character spec={spec} size={size} animated={animated} bare={bare} sway={sway} />
 }

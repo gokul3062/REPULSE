@@ -67,7 +67,7 @@ export function ExerciseCard({ item, units, superset, history, historyLoading, e
     <Animated.View entering={FadeInDown.springify()} layout={LinearTransition} onLayout={onLayout}>
       <Card style={[{ gap: space(3), paddingHorizontal: compact ? space(3) : space(4) }, superset && { borderLeftWidth: 3, borderLeftColor: colors.accent }]}>
         {superset && (
-          <Text variant="label" tone="accent">Superset {superset.label}{superset.next ? ` · then ${superset.next}` : ' · rest after this one'}</Text>
+          <Text variant="label" tone="muted">Superset {superset.label}{superset.next ? ` · then ${superset.next}` : ' · rest after this one'}</Text>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
           <View style={{ flex: 1, minWidth: 0 }}>

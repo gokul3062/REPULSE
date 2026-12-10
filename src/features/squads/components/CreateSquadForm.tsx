@@ -8,8 +8,8 @@ import { useCreateSquad } from '../hooks'
 const num = (v: string, min: number, max: number, fallback: number) => Math.min(max, Math.max(min, Number(v) || fallback))
 
 /** Founder-only squad creation (§5B). Visibility is always private in Phase 1. */
-export function CreateSquadForm({ onCreated }: { onCreated?: (squadId: string) => void }) {
-  const [open, setOpen] = useState(false)
+export function CreateSquadForm({ onCreated, initiallyOpen = false }: { onCreated?: (squadId: string) => void; initiallyOpen?: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [maxMembers, setMaxMembers] = useState('12')

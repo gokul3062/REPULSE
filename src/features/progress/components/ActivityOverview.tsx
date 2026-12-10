@@ -36,7 +36,7 @@ export function ActivityOverview({ rows, today }: { rows: ActivityRow[]; today: 
       <Card style={{ gap: space(3) }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <View>
-            <Text variant="label" tone="accent">Active minutes</Text>
+            <Text variant="label" tone="muted">Active minutes</Text>
             <AnimatedNumber value={cur.minutes} variant="display" />
           </View>
           <View style={{ alignItems: 'flex-end', gap: 2 }}>

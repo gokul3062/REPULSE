@@ -20,7 +20,7 @@ export function StepIntro({ name }: { name: string }) {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(80).springify()} style={{ gap: space(3) }}>
-        <Text variant="label" tone="accent">Welcome to REPULSE</Text>
+        <Text variant="label" tone="muted">Welcome to REPULSE</Text>
         <Text variant="display">
           {first ? `${first}, let’s set up` : 'Let’s set up'}
           <Text variant="display" tone="accent"> your training.</Text>

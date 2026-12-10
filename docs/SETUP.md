@@ -164,7 +164,7 @@ Open **https://supabase.com/dashboard/project/`<ref>`/database/hooks** (Database
 
 ## Part 7 – iPhone automatic steps (optional)
 
-Android: enter steps manually in the app for now (automatic Health Connect sync comes with the Capacitor app).
+**Phone app (APK / iOS build):** you don't need this – turn on **Profile → Automatic step tracking** (iPhone: Motion & Fitness; Android: Health Connect, synced in the background with your permission). This Shortcut is for using the **web app** on an iPhone; the app walks you through it under **Profile → Auto-sync steps from iPhone Health**.
 
 - [ ] Finish **6.3** first (it deploys the `sync-steps` function used here).
 - [ ] In REPULSE: **Profile → Automatic steps → Generate sync token**. Copy the **endpoint** and the **token** (shown once). 🔒 KEEP SECRET

@@ -1,46 +1,49 @@
 /**
- * REPULSE design tokens – dark-first, electric-violet accent.
+ * REPULSE design tokens – soft-charcoal dark theme with a NEUTRAL interface (off-white actions, grey chrome).
+ * There is no app-wide secondary colour: colour only carries meaning – each metric owns one mild hue (`hues`),
+ * bento tiles use soft pastels (`tints`), and avatars bring their own colour. Never paint chrome with a hue.
  * Every colour in the app lives here: never hard-code a hex/rgba in a component — add a token instead.
  */
-const ACCENT_RGB = '139, 123, 255' // #8B7BFF
+const ACCENT_RGB = '236, 237, 240' // #ECEDF0 – neutral
 
 /** The accent at any opacity, e.g. heatmap shades: `accentAlpha(0.5)`. */
 export const accentAlpha = (a: number) => `rgba(${ACCENT_RGB}, ${a})`
 
 export const colors = {
-  bg: '#090B0D',
-  bgElevated: '#121619',
-  surface: '#171D20',
-  surface2: '#1E2529',
-  surface3: '#283035',
-  border: '#252D32',
-  text: '#FFFFFF',
-  muted: '#A3ADB2',
-  faint: '#5E686D',
-  /** Electric violet. Text on it uses `accentText` (5.96:1). As text on `bg` it is 5.98:1. */
-  accent: '#8B7BFF',
-  accent2: '#B3A8FF',
-  /** Darker violet for ramps and secondary marks (e.g. secondary muscles). */
-  accentDeep: '#5B4BC4',
-  accentDim: accentAlpha(0.14),
+  bg: '#121418',
+  bgElevated: '#181B20',
+  surface: '#1D2026',
+  surface2: '#24282F',
+  surface3: '#2E333B',
+  border: '#2A2F37',
+  /** Off-white: easier on the eyes than pure white on dark. */
+  text: '#ECEDF0',
+  muted: '#A0A6AE',
+  faint: '#646B74',
+  /** Neutral off-white for actions, selection and focus (primary buttons are light pills with dark text). */
+  accent: '#ECEDF0',
+  accent2: '#FFFFFF',
+  /** Mid grey for secondary marks (e.g. secondary muscles). */
+  accentDeep: '#7D848D',
+  accentDim: accentAlpha(0.09),
   /** Hairline border for accent-tinted cards and "done" states. */
-  accentBorder: accentAlpha(0.35),
+  accentBorder: accentAlpha(0.2),
   /** Stronger glow/border for the one highlighted element on a screen. */
-  accentGlow: accentAlpha(0.5),
-  /** Opaque violet-tinted surface (selected cards, highlighted rows). */
-  accentSurface: '#16132B',
-  accentText: '#0B0820',
-  danger: '#FF5555',
-  dangerDim: 'rgba(255, 85, 85, 0.14)',
-  success: '#5EE0A0',
-  successDim: 'rgba(94, 224, 160, 0.14)',
+  accentGlow: accentAlpha(0.34),
+  /** Opaque lifted surface (selected cards, highlighted rows). */
+  accentSurface: '#262A31',
+  accentText: '#15171B',
+  danger: '#EC6F6F',
+  dangerDim: 'rgba(236, 111, 111, 0.14)',
+  success: '#6FCFA2',
+  successDim: 'rgba(111, 207, 162, 0.14)',
   /** Amber: warnings, warm-up sets, "get ready". */
-  warning: '#F5B83D',
+  warning: '#E9B65A',
   warningDim: 'rgba(245, 184, 61, 0.16)',
   warningBorder: 'rgba(245, 184, 61, 0.35)',
   warningSurface: '#1A1710',
   /** Streak fire. */
-  fire: '#FF9F43',
+  fire: '#F2A25C',
   fireBorder: 'rgba(255, 159, 67, 0.4)',
   fireSurface: '#1E140A',
   /** Streak freeze / rest. */
@@ -54,13 +57,13 @@ export const colors = {
   gold: '#F5C84B',
   platinum: '#9EE6E0',
   /** Muscle map (hex only – interpolated). Volume ramp: idle → low → mid → accent. */
-  muscleIdle: '#2A2F36',
-  muscleLow: '#2C2758',
-  muscleMid: '#6253CF',
-  silhouette: '#14181C',
-  contour: '#323A42',
+  muscleIdle: '#30353D',
+  muscleLow: '#3E2E2D',
+  muscleMid: '#B8705E',
+  silhouette: '#1A1D22',
+  contour: '#383E47',
   /** Modal backdrop. */
-  scrim: 'rgba(0, 0, 0, 0.58)',
+  scrim: 'rgba(8, 9, 12, 0.55)',
   /** Subtle white wash for pressed rows on tinted cards. */
   pressed: 'rgba(255, 255, 255, 0.05)',
   pressedStrong: 'rgba(255, 255, 255, 0.09)',
@@ -68,29 +71,64 @@ export const colors = {
 } as const
 
 /**
- * Categorical "bento" tile palette: saturated pastels that sit next to the violet accent on dark.
- * Text on a tint is always `onTint` (dark) – never white. The accent stays violet for actions.
+ * Categorical "bento" tile palette: soft pastels on dark.
+ * Text on a tint is always `onTint` (dark) – never white.
  */
 export const tints = {
-  lilac: '#B3A8FF',
-  amber: '#FFC857',
-  mint: '#7BE0B0',
-  coral: '#FF8A70',
-  sky: '#7CC4FF',
+  peach: '#F7BCA9',
+  amber: '#EFCB82',
+  mint: '#9ED9BC',
+  coral: '#EFA593',
+  sky: '#A3CDEE',
 } as const
 export type Tint = keyof typeof tints
 /** Text / icons on a bento tint (≥ 7:1 on every tint) and its secondary shade. */
-export const onTint = '#14101F'
-export const onTintMuted = 'rgba(20, 16, 31, 0.66)'
+export const onTint = '#1A1411'
+export const onTintMuted = 'rgba(26, 20, 17, 0.66)'
 /** Small chip on a tint (e.g. the freeze counter). */
-export const onTintChip = 'rgba(20, 16, 31, 0.12)'
+export const onTintChip = 'rgba(26, 20, 17, 0.12)'
+
+/**
+ * Metric hues – each kind of progress owns one soft colour (Cult-style: colour is spread across meaning,
+ * not one accent everywhere). Mild on dark: mid-lightness, low saturation, never neon.
+ */
+export const hues = {
+  training: '#F4927C', // coral – workouts / week goal
+  steps: '#6FCFC0', // teal – steps / movement
+  missions: '#F2C46D', // amber – daily missions / streak
+  squad: '#82B4F0', // sky – squad / social
+  level: '#9CD38A', // soft green – XP / level
+  rose: '#EC94BE', // pink – celebrations / challenges
+} as const
+export type Hue = keyof typeof hues
+/** A hue at any opacity (soft chip fills, ring tracks, aurora blobs). */
+export const hueAlpha = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
+}
+
+/** Glass surfaces that sit on top of the aurora (translucent fill + hairline). */
+export const glass = {
+  fill: 'rgba(255, 255, 255, 0.045)',
+  fillStrong: 'rgba(255, 255, 255, 0.07)',
+  border: 'rgba(255, 255, 255, 0.07)',
+} as const
+
+/** Palette for the illustrated character avatars (src/components/avatar). */
+export const characterPalette = {
+  skin: ['#F6D7C3', '#EDBB94', '#D9A07A', '#B97A52', '#8E5A3B', '#6B4430'],
+  hair: ['#2B2120', '#4A3128', '#7A4A2E', '#B07A45', '#D9B77A', '#2B2120', '#C26A3D'],
+  shirt: ['#FFFFFF', '#2B2F36', '#F4927C', '#6FCFC0', '#82B4F0', '#F2C46D', '#E8E3DA'],
+  /** Soft pastel circles behind avatars – the metric hues, so a squad row reads colourful but calm. */
+  bg: ['#F4927C', '#6FCFC0', '#F2C46D', '#82B4F0', '#9CD38A', '#EC94BE'],
+} as const
 
 /** Gradients (expo-linear-gradient `colors`). */
 export const gradients = {
-  /** Home hero / highlighted cards: violet glow fading into the surface. */
-  hero: ['#241C52', colors.surface] as const,
+  /** Home hero / highlighted cards: a light neutral lift fading into the surface. */
+  hero: ['#282B32', colors.surface] as const,
   /** Celebration confetti. */
-  confetti: [colors.accent, colors.accent2, '#FFFFFF'],
+  confetti: ['#F4927C', '#6FCFC0', '#F2C46D', '#82B4F0', '#9CD38A', '#EC94BE'],
 }
 
 /** 4-pt spacing scale: space(4) === 16 */

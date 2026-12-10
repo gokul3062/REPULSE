@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Glow } from '@/components/motion/Glow'
 import { AnimatedNumber, BentoTile, Card, Text } from '@/components/ui'
 import { useProfile } from '@/features/profile/hooks'
+import { StepsCard } from '@/features/steps/components/StepsCard'
 import { useUnits } from '@/features/workouts/units'
 import { onTint, space } from '@/theme'
 import { liftedEquivalence, minutesEquivalence, totals, weightChange, weightTrendTone } from '../calc'
@@ -25,11 +26,12 @@ export function OverviewTab({ rows, today }: { rows: ActivityRow[]; today: strin
         <HeroTotal volumeKg={all.volumeKg} minutes={all.minutes} toKg={units.toKg} weightUnit={units.weightUnit} />
       </Animated.View>
       <Animated.View entering={FadeInDown.delay(60).duration(400)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
-        <BentoTile tint="lilac" value={all.workouts} label="Total workouts" icon={<Ionicons name="barbell-outline" size={18} color={onTint} />} />
+        <BentoTile tint="peach" value={all.workouts} label="Total workouts" icon={<Ionicons name="barbell-outline" size={18} color={onTint} />} />
         <BentoTile tint="amber" value={month.workouts} label="This month" icon={<Ionicons name="calendar-outline" size={18} color={onTint} />} />
         <WeightTile today={today} fitnessGoal={profile?.fitness_goal ?? null} />
         <BentoTile tint="sky" value={month.minutes} label="Min this month" format={compact} icon={<Ionicons name="time-outline" size={18} color={onTint} />} />
       </Animated.View>
+      <StepsCard />
       <ActivityOverview rows={rows} today={today} />
       <StreakSection rows={rows} today={today} restDays={profile?.rest_days ?? []} />
     </View>
@@ -42,8 +44,8 @@ function HeroTotal({ volumeKg, minutes, toKg, weightUnit }: { volumeKg: number; 
   const eq = lifted ? liftedEquivalence(volumeKg) : minutesEquivalence(minutes)
   return (
     <Card accent style={{ overflow: 'hidden', gap: space(1), paddingVertical: space(5) }}>
-      <Glow opacity={0.22} />
-      <Text variant="label" tone="accent">{lifted ? 'Lifted in total' : 'Active minutes in total'}</Text>
+      <Glow opacity={0.1} />
+      <Text variant="label" tone="muted">{lifted ? 'Lifted in total' : 'Active minutes in total'}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(2) }}>
         <AnimatedNumber value={lifted ? volumeKg / toKg : minutes} variant="hero" duration={1100} />
         <Text variant="heading" tone="muted">{lifted ? weightUnit : 'min'}</Text>

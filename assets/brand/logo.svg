@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <radialGradient id="bgGlow" cx="50%" cy="50%" r="55%">
-      <stop offset="0" stop-color="#8B7BFF" stop-opacity="0.22"/>
-      <stop offset="0.55" stop-color="#8B7BFF" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#8B7BFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#F4927C" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#F4927C" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#F4927C" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#17181B"/>
       <stop offset="1" stop-color="#0A0A0C"/>
     </linearGradient>
     <linearGradient id="bolt" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#B3A8FF"/>
-      <stop offset="0.45" stop-color="#8B7BFF"/>
-      <stop offset="1" stop-color="#5B4BC4"/>
+      <stop offset="0" stop-color="#F8B9A9"/>
+      <stop offset="0.45" stop-color="#F4927C"/>
+      <stop offset="1" stop-color="#C4654F"/>
     </linearGradient>
     <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
       <path d="M64 0H0V64" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2"/>
@@ -28,12 +28,12 @@
     <rect width="1024" height="1024" fill="url(#grid)"/>
     <rect width="1024" height="1024" fill="url(#bgGlow)"/>
     <!-- offset blueprint blocks -->
-    <g fill="#8B7BFF" fill-opacity="0.10" stroke="#8B7BFF" stroke-opacity="0.35" stroke-width="2">
+    <g fill="#F4927C" fill-opacity="0.10" stroke="#F4927C" stroke-opacity="0.35" stroke-width="2">
       <rect x="352" y="256" width="128" height="128" transform="rotate(-35 416 320)"/>
       <rect x="560" y="640" width="128" height="128" transform="rotate(-35 624 704)"/>
     </g>
     <!-- construction lines -->
-    <g stroke="#8B7BFF" stroke-opacity="0.45" stroke-width="2" fill="none">
+    <g stroke="#F4927C" stroke-opacity="0.45" stroke-width="2" fill="none">
       <path d="M120 600 H330" stroke-dasharray="6 8"/>
       <path d="M720 420 L905 345 H990"/>
       <path d="M600 140 L760 -110" stroke-dasharray="6 8"/>
@@ -42,13 +42,13 @@
     </g>
     <!-- bolt -->
     <path d="M600 140 L320 580 L500 580 L430 884 L720 420 L535 420 Z" fill="url(#bolt)" filter="url(#glow)"/>
-    <path d="M600 140 L320 580 L500 580 L430 884 L720 420 L535 420 Z" fill="none" stroke="#E4DFFF" stroke-opacity="0.7" stroke-width="3"/>
+    <path d="M600 140 L320 580 L500 580 L430 884 L720 420 L535 420 Z" fill="none" stroke="#FFE6DF" stroke-opacity="0.7" stroke-width="3"/>
     <!-- vertex nodes -->
-    <g fill="#0A0A0C" stroke="#B3A8FF" stroke-width="4">
+    <g fill="#0A0A0C" stroke="#F8B9A9" stroke-width="4">
       <circle cx="600" cy="140" r="9"/><circle cx="320" cy="580" r="9"/><circle cx="500" cy="580" r="9"/>
       <circle cx="430" cy="884" r="9"/><circle cx="720" cy="420" r="9"/><circle cx="535" cy="420" r="9"/>
     </g>
-    <circle cx="120" cy="600" r="6" fill="#8B7BFF"/>
-    <circle cx="990" cy="345" r="6" fill="#8B7BFF"/>
+    <circle cx="120" cy="600" r="6" fill="#F4927C"/>
+    <circle cx="990" cy="345" r="6" fill="#F4927C"/>
   </g>
 </svg>

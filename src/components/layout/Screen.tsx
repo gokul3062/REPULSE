@@ -4,10 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { colors, MAX_WIDTH, space } from '@/theme'
 
 /** Standard page container: safe area, dark background, centred max-width column (nice on desktop web). */
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+/** `backdrop` renders full-bleed behind the content (e.g. Home's soft glow) without being clipped by the page padding. */
+export function Screen({ children, scroll = true, backdrop }: { children: ReactNode; scroll?: boolean; backdrop?: ReactNode }) {
   const content = <View style={styles.column}>{children}</View>
   return (
     <SafeAreaView edges={['top']} style={styles.safe}>
+      {backdrop}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">{content}</ScrollView>

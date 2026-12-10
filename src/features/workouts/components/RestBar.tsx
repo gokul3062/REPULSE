@@ -14,7 +14,7 @@ import { session } from '../session/store'
 export const REST_BAR_SPACE = 176
 
 /**
- * Sticky rest bar: countdown inside a thick progress ring (violet, turning warm amber for the last 10 s),
+ * Sticky rest bar: countdown inside a thick progress ring (coral, turning amber for the last 10 s),
  * −15s / +15s, pause / resume and Skip.
  * Anchored to the bottom of the session screen, which sits above the tab bar.
  */

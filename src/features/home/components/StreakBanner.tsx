@@ -1,15 +1,14 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated'
-import { Flame } from '@/components/motion/Flame'
 import { Button, Text } from '@/components/ui'
 import { useSpendStreakFreeze } from '@/features/engagement/hooks'
 import type { StreakStatus } from '@/features/engagement/types'
 import { celebrate } from '@/lib/celebrate'
 import { errorMessage } from '@/lib/errors'
 import { useNow } from '@/lib/useNow'
-import { colors, radius, space } from '@/theme'
+import { colors, hueAlpha, hues, radius, space } from '@/theme'
 
 export const FIRE = colors.fire
 export const ICE = colors.ice
@@ -23,8 +22,8 @@ function Countdown({ to }: { to: string }) {
   const s = Math.floor((left % 60_000) / 1000)
   const pad = (n: number) => String(n).padStart(2, '0')
   return (
-    <Text variant="number" style={{ color: FIRE, fontSize: 30, lineHeight: 32, fontVariant: ['tabular-nums'] }} accessibilityLabel={`${h} hours ${m} minutes left today`}>
-      {pad(h)}:{pad(m)}:{pad(s)}
+    <Text variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }} accessibilityLabel={`${h} hours ${m} minutes left today`}>
+      <Text variant="captionStrong" style={{ color: hues.missions, fontVariant: ['tabular-nums'] }}>{pad(h)}:{pad(m)}:{pad(s)}</Text> left · any session counts
     </Text>
   )
 }
@@ -61,34 +60,26 @@ export function StreakBanner({ status }: { status?: StreakStatus }) {
   const atRisk = status.streak > 0 && !status.trained_today && !status.rest_today
   if (!atRisk) return null
 
+  // One slim row: flame · "14-day streak at risk" + live countdown · round camera button.
   return (
-    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.fireBorder, backgroundColor: colors.fireSurface, padding: space(4), gap: space(3) }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-        <Flame active size={24} />
+    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Your ${status.streak}-day streak is at risk. Quick check-in`}
+        onPress={() => router.navigate('/workout/quick')}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(2.5), paddingLeft: space(3), paddingRight: space(2.5), borderRadius: radius.pill, backgroundColor: pressed ? colors.surface2 : colors.surface })}
+      >
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: hueAlpha(hues.missions, 0.14), alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="flame" size={18} color={hues.missions} />
+        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text variant="label" style={{ color: FIRE }}>Streak at risk</Text>
-          <Text variant="heading" numberOfLines={2}>Keep your {status.streak}-day streak alive</Text>
-        </View>
-        {status.freezes > 0 && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: radius.pill, backgroundColor: colors.iceDim, paddingHorizontal: space(2), paddingVertical: space(1) }}>
-            <Text style={{ fontSize: 12 }}>❄️</Text>
-            <Text variant="captionStrong" style={{ color: ICE }}>{status.freezes}</Text>
-          </View>
-        )}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), flexWrap: 'wrap' }}>
-        <View style={{ flexGrow: 1 }}>
+          <Text variant="captionStrong" numberOfLines={1}>{status.streak}-day streak at risk</Text>
           <Countdown to={status.day_ends_at} />
-          <Text variant="caption" tone="muted">left today · any session counts</Text>
         </View>
-        <Button
-          title="Quick check-in"
-          size="sm"
-          icon={<Ionicons name="camera" size={16} color={colors.accentText} />}
-          onPress={() => router.navigate('/workout/quick')}
-          style={{ flexGrow: 1 }}
-        />
-      </View>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="camera" size={17} color={colors.accentText} />
+        </View>
+      </Pressable>
     </Animated.View>
   )
 }

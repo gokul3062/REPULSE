@@ -12,12 +12,13 @@
       "bundleIdentifier": "com.repulse.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "REPULSE uses the camera to take your live workout check-in photo."
+        "NSCameraUsageDescription": "REPULSE uses the camera to take your live workout check-in photo.",
+        "NSMotionUsageDescription": "REPULSE reads your step count from Motion & Fitness to track your daily steps (only if you turn on automatic step tracking)."
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0b0b0f",
+        "backgroundColor": "#121418",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -25,7 +26,10 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.repulse.app",
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
       ]
     },
     "web": {
@@ -33,15 +37,15 @@
       "favicon": "./assets/images/favicon.png",
       "name": "REPULSE",
       "shortName": "REPULSE",
-      "themeColor": "#0b0b0f",
-      "backgroundColor": "#0b0b0f"
+      "themeColor": "#121418",
+      "backgroundColor": "#121418"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0b0b0f",
+          "backgroundColor": "#121418",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -54,12 +58,29 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-video",
+      "expo-background-task",
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "REPULSE reads your step count from Motion & Fitness to track your daily steps (only if you turn on automatic step tracking)."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0b0b0f"
+    "backgroundColor": "#121418"
   }
 }

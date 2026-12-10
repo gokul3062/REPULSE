@@ -1,5 +1,7 @@
 # UI inspiration: Dribbble study, per screen
 
+> **Superseded colour decision (10 Dec 2026, later the same day):** the owner rejected the violet (and then a coral) accent. The interface is now **neutral** (off-white actions, grey chrome) and colour only carries meaning through per-metric hues – see `src/theme/index.ts` (`hues`) and `docs/research/home-colour-patterns.md`. The layout findings below still apply; the violet token table is historical.
+
 Date: 10 Dec 2026. What the owner asked for: look at Dribbble for every screen we've built, take the best pattern for each, and keep ours where ours is already better. They also asked for a new accent colour ("unique, attracts people") and chose **electric violet**.
 
 **Ground rules.** Dribbble shots are other designers' work, so we only borrowed general patterns: layout structure, hierarchy, spacing rhythm, card styles, and how stats, rings and charts are presented. We copied no artwork, illustrations, icons, branding or exact compositions, and downloaded or committed no Dribbble images.

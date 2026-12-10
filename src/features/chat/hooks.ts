@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
@@ -8,9 +8,10 @@ const key = (squadId: string) => ['messages', squadId] as const
 
 export function useMessages(squadId: string) {
   const qc = useQueryClient()
+  const channelId = useId() // unique topic per mount – see useUnreadNudges
   useEffect(() => {
     const channel = supabase
-      .channel(`messages:${squadId}`)
+      .channel(`messages:${squadId}:${channelId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `squad_id=eq.${squadId}` }, () =>
         qc.invalidateQueries({ queryKey: key(squadId) }),
       )
@@ -18,7 +19,7 @@ export function useMessages(squadId: string) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [squadId, qc])
+  }, [squadId, qc, channelId])
   return useQuery({ queryKey: key(squadId), queryFn: () => listMessages(squadId), enabled: !!squadId })
 }
 

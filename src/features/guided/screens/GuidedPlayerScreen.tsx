@@ -131,7 +131,7 @@ function Player({ program }: { program: Program }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Glow color={phase.color} opacity={running ? 0.28 : 0.12} />
+      <Glow color={phase.color} opacity={running ? 0.16 : 0.08} />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space(5), paddingVertical: space(3), justifyContent: 'space-between', gap: space(3) }}>
           {/* Top bar */}
@@ -242,13 +242,13 @@ function Finished({ program, seconds, rounds, onAgain }: { program: Program; sec
   const minutes = Math.max(1, Math.round(seconds / 60))
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Glow opacity={0.22} />
+      <Glow opacity={0.1} />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', padding: space(5), justifyContent: 'center', gap: space(5) }}>
           <View style={{ alignItems: 'center', gap: space(2) }}>
             <Lottie name="success" size={180} loop={false} />
             <Animated.View entering={ZoomIn.delay(300).springify()}>
-              <Text variant="label" tone="accent" style={{ textAlign: 'center' }}>Workout complete</Text>
+              <Text variant="label" tone="muted" style={{ textAlign: 'center' }}>Workout complete</Text>
               <Text variant="display" style={{ textAlign: 'center' }}>{program.title}</Text>
             </Animated.View>
           </View>

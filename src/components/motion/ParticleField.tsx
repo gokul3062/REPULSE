@@ -33,7 +33,7 @@ export function ParticleField({ count = 28 }: { count?: number }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Glow opacity={0.16} />
+      <Glow opacity={0.08} />
       {particles.map(({ key, ...p }) => (
         <Particle key={key} {...p} />
       ))}

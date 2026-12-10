@@ -100,7 +100,7 @@ export function SquadChallengeScreen() {
           <BackButton />
         </View>
         <View style={{ flex: 1, gap: space(1) }}>
-          <Text variant="label" tone="accent">
+          <Text variant="label" tone="muted">
             {METRIC_LABELS[b.metric].label} · {perMember ? 'each member' : 'squad total'}
           </Text>
           <Text variant="title">{b.name}</Text>

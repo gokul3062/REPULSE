@@ -13,7 +13,7 @@ export function BackHeader({ title, eyebrow, action }: { title: string; eyebrow?
         <Ionicons name="chevron-back" size={26} color={colors.text} />
       </Pressable>
       <View style={{ flex: 1 }}>
-        {eyebrow && <Text variant="label" tone="accent" numberOfLines={1}>{eyebrow}</Text>}
+        {eyebrow && <Text variant="label" tone="muted" numberOfLines={1}>{eyebrow}</Text>}
         <Text variant="title" numberOfLines={2}>{title}</Text>
       </View>
       {action}
