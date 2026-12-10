@@ -20,27 +20,30 @@ import { StepPrivacy } from '../steps/StepPrivacy'
 import { StepSchedule } from '../steps/StepSchedule'
 import { StepSteps } from '../steps/StepSteps'
 import { StepWorkouts } from '../steps/StepWorkouts'
-import { draftToProfile, useOnboardingDraft, type OnboardingDraft } from '../useOnboardingDraft'
+import { draftToProfile, profileToDraft, useOnboardingDraft, type OnboardingDraft } from '../useOnboardingDraft'
 
 const STEPS = ['intro', 'basics', 'goal', 'activity', 'workouts', 'schedule', 'body', 'steps', 'privacy', 'done'] as const
 type StepId = (typeof STEPS)[number]
 
 /** Steps with text fields stay top-anchored so the keyboard never covers them; choice steps sit centred for focus. */
 const TYPING_STEPS: readonly StepId[] = ['basics', 'body', 'privacy']
+/** Everything except identity (name/username) and the final privacy confirmation can be skipped. */
+const SKIPPABLE: readonly StepId[] = ['goal', 'activity', 'workouts', 'schedule', 'body', 'steps']
 
 /** Multi-step onboarding (§5A). Nothing is saved until the final step; health permissions are never requested here. */
 export function OnboardingScreen() {
   const { data: profile, isLoading } = useProfile()
   if (isLoading || !profile) return <Spinner />
-  return <Flow initial={{ displayName: profile.display_name, username: profile.username ?? '', timezone: profile.timezone || undefined }} />
+  // Returning members (editing from Profile) skip the welcome step and see their saved answers.
+  return <Flow initial={profileToDraft(profile)} startAt={profile.onboarded_at ? 1 : 0} />
 }
 
-function Flow({ initial }: { initial: Partial<OnboardingDraft> }) {
-  const api = useOnboardingDraft(Object.fromEntries(Object.entries(initial).filter(([, v]) => v !== undefined)))
+function Flow({ initial, startAt }: { initial: Partial<OnboardingDraft>; startAt: number }) {
+  const api = useOnboardingDraft(initial)
   const { draft } = api
   const update = useUpdateProfile()
   const usernameCheck = useUsernameCheck(draft.username)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(startAt)
   const [direction, setDirection] = useState<1 | -1>(1)
   const step: StepId = STEPS[index]
 
@@ -60,6 +63,11 @@ function Flow({ initial }: { initial: Partial<OnboardingDraft> }) {
   const go = (delta: 1 | -1) => {
     setDirection(delta)
     setIndex((i) => Math.max(0, Math.min(STEPS.length - 1, i + delta)))
+  }
+
+  async function finishLater() {
+    await update.mutateAsync(draftToProfile(draft))
+    router.replace('/')
   }
 
   async function next() {
@@ -83,7 +91,7 @@ function Flow({ initial }: { initial: Partial<OnboardingDraft> }) {
       <ParticleField />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.column}>
-          {step !== 'intro' && step !== 'done' && <ProgressHeader step={index - 1} total={STEPS.length - 2} onBack={() => go(-1)} />}
+          {step !== 'intro' && step !== 'done' && <ProgressHeader step={index - 1} total={STEPS.length - 2} onBack={() => go(-1)} onSkip={SKIPPABLE.includes(step) ? () => go(1) : undefined} />}
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: TYPING_STEPS.includes(step) ? 'flex-start' : 'center', paddingVertical: space(6) }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Animated.View key={step} entering={direction === 1 ? SlideInRight.duration(280) : SlideInLeft.duration(280)} exiting={direction === 1 ? SlideOutLeft.duration(200) : SlideOutRight.duration(200)}>
               {step === 'intro' && <StepIntro name={draft.displayName} />}
@@ -100,7 +108,8 @@ function Flow({ initial }: { initial: Partial<OnboardingDraft> }) {
           </ScrollView>
           <View style={{ gap: space(2), paddingTop: space(2), paddingBottom: space(4) }}>
             <ErrorText error={update.error ? errorMessage(update.error) : null} />
-            <Button title={label} disabled={!canContinue[step]} loading={update.isPending} onPress={next} />
+            <Button title={label} disabled={!canContinue[step]} loading={update.isPending && step !== 'intro'} onPress={next} />
+            {step === 'intro' && <Button variant="ghost" title="Set up later" loading={update.isPending} onPress={finishLater} />}
           </View>
         </View>
       </SafeAreaView>

@@ -1,5 +1,5 @@
 import { useReducer } from 'react'
-import type { ActivityLevel, ExperienceLevel, PreferredTime, Units } from '@/features/profile/types'
+import type { ActivityLevel, ExperienceLevel, PreferredTime, Profile, Units } from '@/features/profile/types'
 
 export interface OnboardingDraft {
   displayName: string
@@ -65,14 +65,15 @@ export function draftToProfile(d: OnboardingDraft) {
   const h = parseFloat(d.height)
   const w = parseFloat(d.weight)
   return {
-    display_name: d.displayName.trim(),
-    username: d.username.trim().toLowerCase(),
-    fitness_goal: d.goal,
-    activity_level: d.activityLevel,
-    experience_level: d.experienceLevel,
+    display_name: d.displayName.trim() || 'Member',
+    // Skipped answers are stored as null (DB check constraints reject empty strings).
+    username: d.username.trim().toLowerCase() || null,
+    fitness_goal: d.goal || null,
+    activity_level: d.activityLevel || null,
+    experience_level: d.experienceLevel || null,
     preferred_workouts: d.workouts,
     workout_days_per_week: d.daysPerWeek,
-    preferred_time: d.preferredTime,
+    preferred_time: d.preferredTime || null,
     rest_days: d.restDays,
     units: d.units,
     height_cm: Number.isFinite(h) ? Math.round((d.units === 'metric' ? h : h * 2.54) * 10) / 10 : null,
@@ -84,4 +85,29 @@ export function draftToProfile(d: OnboardingDraft) {
     timezone: d.timezone,
     onboarded_at: new Date().toISOString(),
   }
+}
+
+/** Pre-fills the flow from a saved profile so members can revisit their answers later. */
+export function profileToDraft(p: Profile): Partial<OnboardingDraft> {
+  const imperial = p.units === 'imperial'
+  const draft: Partial<OnboardingDraft> = {
+    displayName: p.display_name,
+    username: p.username ?? '',
+    goal: p.fitness_goal,
+    activityLevel: p.activity_level,
+    experienceLevel: p.experience_level,
+    workouts: p.preferred_workouts ?? [],
+    daysPerWeek: p.workout_days_per_week,
+    preferredTime: p.preferred_time,
+    restDays: p.rest_days ?? [],
+    units: p.units,
+    height: p.height_cm != null ? String(imperial ? Math.round(p.height_cm / 2.54) : p.height_cm) : '',
+    weight: p.weight_kg != null ? String(imperial ? Math.round(p.weight_kg / 0.453592) : p.weight_kg) : '',
+    dateOfBirth: p.date_of_birth ?? '',
+    dailyStepGoal: p.daily_step_goal,
+    shareHealth: p.share_health_with_squad,
+    phone: p.phone ?? '',
+    timezone: p.timezone || undefined,
+  }
+  return Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== undefined && v !== null))
 }

@@ -15,7 +15,7 @@ export function WeekStrip({ trainedDays, restDays = [] }: { trainedDays: string[
   const today = localDate(now)
 
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View style={{ flexDirection: 'row', gap: 2 }}>
       {LETTERS.map((letter, i) => {
         const d = new Date(monday)
         d.setDate(monday.getDate() + i)
@@ -24,9 +24,9 @@ export function WeekStrip({ trainedDays, restDays = [] }: { trainedDays: string[
         const isToday = key === today
         const rest = restDays.includes(i)
         return (
-          <View key={key} style={{ alignItems: 'center', gap: space(1.5) }}>
+          <View key={key} style={{ flex: 1, alignItems: 'center', gap: space(1.5) }}>
             <Text variant="label" tone={isToday ? 'accent' : 'faint'}>{letter}</Text>
-            <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? colors.accent : colors.surface2, borderWidth: isToday && !done ? 1.5 : 0, borderColor: colors.accent, opacity: rest && !done ? 0.5 : 1 }}>
+            <View style={{ width: '88%', maxWidth: 34, aspectRatio: 1, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? colors.accent : colors.surface2, borderWidth: isToday && !done ? 1.5 : 0, borderColor: colors.accent, opacity: rest && !done ? 0.5 : 1 }}>
               {done ? (
                 <Animated.View entering={ZoomIn.springify().delay(i * 40)}>
                   <Ionicons name="checkmark" size={18} color={colors.accentText} />

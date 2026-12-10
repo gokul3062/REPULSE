@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -44,6 +45,7 @@ export function ProfileScreen() {
         <ErrorText error={update.error ? errorMessage(update.error) : null} />
         <Button title="Save" variant="secondary" loading={update.isPending} onPress={() => update.mutate({ display_name: name.trim(), fitness_goal: goal.trim() || null })} />
       </Card>
+      <Button variant="secondary" title="Edit training profile" onPress={() => router.push('/onboarding')} />
       <PushToggle />
       <SyncSetup />
       <Button title="Sign out" variant="danger" onPress={signOut} />
