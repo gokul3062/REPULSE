@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import Animated, { Easing, interpolateColor, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated'
 import Svg, { G, Path } from 'react-native-svg'
 import { Text } from '@/components/ui'
@@ -49,6 +49,24 @@ const MusclePath = memo(function MusclePath({
   const animatedProps = useAnimatedProps(() => ({
     fill: interpolateColor(progress.get(), [0, 1], [from.get(), to.get()]) as string,
   }))
+
+  // On web, Reanimated's wrapper forwards RN responder props (onStartShouldSetResponder…) onto the DOM <path>,
+  // which React rejects. Plain react-native-svg paths map onPress to a click handler there, so use one on web
+  // (CSS transitions are not needed — colour changes still re-render instantly).
+  if (Platform.OS === 'web') {
+    return (
+      <Path
+        d={d}
+        fill={color}
+        opacity={dimmed ? 0.4 : 1}
+        stroke={selected ? colors.text : 'none'}
+        strokeWidth={selected ? 0.9 : 0}
+        strokeLinejoin="round"
+        // DOM click instead of onPress: react-native-svg's web onPress also leaks responder props onto <path>.
+        {...({ onClick: onPress, style: onPress ? { cursor: 'pointer' } : undefined } as object)}
+      />
+    )
+  }
 
   return (
     <AnimatedPath

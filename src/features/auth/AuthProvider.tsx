@@ -19,6 +19,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
+      // getSession() trusts local storage. Ask the server once whether the account still exists, so a
+      // deleted user (or a DB reset in dev) lands on the login screen instead of a broken, spinning app.
+      // Network errors carry no 4xx status, so offline users stay signed in.
+      if (data.session) {
+        supabase.auth.getUser().then(({ error }) => {
+          const status = (error as { status?: number } | null)?.status
+          if (status === 401 || status === 403 || status === 404) supabase.auth.signOut({ scope: 'local' })
+        })
+      }
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
     return () => sub.subscription.unsubscribe()

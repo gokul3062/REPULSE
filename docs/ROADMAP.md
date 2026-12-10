@@ -22,6 +22,8 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 22 | Plan screen like the openGym reference (schedule/routines, fixed week/rotation, weekday rows, rest rows, mini muscle figures, share) | 🔨 | D builds the screen; M's MiniBody wired into rows at merge; AI "Coach" deferred to Phase 2 (spec: no AI in Phase 1) |
 | 23 | Floating pill tab bar + seasonal decorations (December lights, festival themes; can be turned off) | ⏳ | polish pass after wave 1 merges |
 | 24 | Exercise library like the reference: hundreds of exercises with pictures, body-part chips, by-muscle, progressions ("ladders"), create-your-own with photo | ⏳ | X module; needs owner OK to import the public-domain free-exercise-db (~1 MB JSON, images via CDN) |
+| 25 | One login to test everything | ✅ | `npm run seed:demo` → Coach account with a month of data (local only) |
+| 26 | Clear create-account flow | ✅ | "Create account" button on login → invite code/link → register; test invite `wolves-test` (local) |
 | 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research ✅ `docs/research/user-needs.md`; 19 gap features mapped to modules P, R, W, N, S, E/D follow-ups |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
@@ -36,14 +38,14 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | Module | Scope | Status |
 |---|---|---|
 | A · Feed social | likes/reactions, comments, reports, pagination, workout detail, squad feed | ✅ merged (76/76 e2e) |
-| B · Progress | charts, streak stats (rest-aware), heatmap calendar, PRs, body weight, steps history | 🔨 wave 1 |
-| D · Plans | templates, weekly plan, guided home workouts, exercise instructions | 🔨 wave 1 |
-| E · Engagement (Home) | XP & levels, daily missions, streak-at-risk, squad pulse + nudges, squad weekly goal, rank gap | 🔨 wave 1 |
+| B · Progress | charts, streak stats (rest-aware), heatmap calendar, PRs, body weight, steps history | ✅ merged (55/55 e2e) |
+| D · Plans | templates, weekly plan, guided home workouts, exercise instructions | ✅ merged (67/67 e2e) |
+| E · Engagement (Home) | XP & levels, daily missions, streak-at-risk, squad pulse + nudges, squad weekly goal, rank gap | ✅ merged (96/96 e2e) |
 | C · Challenges & achievements | squad challenges, badges, trophy cabinet | ⏳ wave 2 |
 | F · Chat extras | replies, reactions, images, read receipts, typing | ⏳ wave 2 |
 | G · GPS & maps | run/walk/ride route tracking, pace/splits, free map tiles | ⏳ wave 2 |
 | W · Session pro | last-time prefill, −/+ steppers, RIR, inline PR badges, sticky rest bar ±15s, warm-up sets, plate math, timed sets, keep-awake, edit saved session, volume bar, 3-face session rating | ⏳ wave 2 |
-| M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | 🔨 started early (standalone) |
+| M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | ✅ merged (39/39 e2e) |
 | R · Squad sessions & history | buddy pairs, "gym together" sessions + RSVP, squad history archive, Squad Wrapped recap | 🔨 started early (standalone) |
 | P · Fair play & wellbeing | effort-normalised leaderboard, sick/injury pause, rank opt-out, per-field privacy, EXIF strip, block/mute, kind-only squads | ⏳ wave 2 (after E + leaderboard merge) |
 | E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ⏳ wave 2 |

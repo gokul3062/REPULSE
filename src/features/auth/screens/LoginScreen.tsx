@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useState } from 'react'
+import { View } from 'react-native'
 import { Button, ErrorText, Input, Text } from '@/components/ui'
 import { errorMessage } from '@/lib/errors'
+import { colors, space } from '@/theme'
 import { isPlatformBootstrapped, resendConfirmation, signInWithPassword, signUp } from '../api'
 import { AuthLayout } from '../components/AuthLayout'
 import { TextLink } from '../components/TextLink'
@@ -59,7 +61,15 @@ export function LoginScreen() {
       {!founderSetup && (
         <>
           <TextLink label="Forgot password?" onPress={() => router.push('/forgot-password')} />
-          <TextLink tone="accent" label="Have an invitation? Join your squad" onPress={() => router.push('/register')} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), marginVertical: space(1) }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+            <Text variant="caption" tone="faint">New to REPULSE?</Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+          </View>
+          <Button title="Create account" variant="secondary" onPress={() => router.push('/register')} />
+          <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+            Invite-only: ask your squad admin for an invite link or code.
+          </Text>
         </>
       )}
     </AuthLayout>
