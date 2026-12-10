@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Screen } from '@/components/layout/Screen'
 import { Avatar, Button, Card, ErrorText, Input, Spinner, Text } from '@/components/ui'
+import { AchievementsStrip } from '@/features/achievements'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { PushToggle } from '@/features/notifications/components/PushToggle'
 import { SyncSetup } from '@/features/steps/components/SyncSetup'
@@ -34,28 +35,21 @@ export function ProfileScreen() {
       <PageHeader eyebrow="Profile" title="You" />
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
         <Avatar name={profile.display_name} url={profile.avatar_url} size={56} />
-        <View style={{ flex: 1 }}>
-          <Text variant="heading">{profile.display_name}</Text>
-          <Text variant="caption" tone="muted">{user?.email}</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text variant="heading" numberOfLines={1}>{profile.display_name}</Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>{user?.email}</Text>
           {profile.is_admin && <Text variant="label" tone="accent" style={{ marginTop: 4 }}>Admin</Text>}
         </View>
       </Card>
+      <AchievementsStrip />
       <Card style={{ gap: space(4) }}>
         <Input label="Name" value={name} onChangeText={setName} />
         <Input label="Fitness goal" placeholder="e.g. Run a 10K" value={goal} onChangeText={setGoal} />
         <ErrorText error={update.error ? errorMessage(update.error) : null} />
         <Button title="Save" variant="secondary" loading={update.isPending} onPress={() => update.mutate({ display_name: name.trim(), fitness_goal: goal.trim() || null })} />
       </Card>
-      <View style={{ flexDirection: 'row', gap: space(3) }}>
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" icon={<Ionicons name="stats-chart" size={16} color={colors.text} />} title="Progress" onPress={() => router.push('/progress')} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button variant="secondary" icon={<Ionicons name="scale-outline" size={16} color={colors.text} />} title="Body weight" onPress={() => router.push({ pathname: '/progress', params: { tab: 'body' } })} />
-        </View>
-      </View>
-      <Button variant="secondary" icon={<Ionicons name="trophy-outline" size={16} color={colors.text} />} title="Personal records" onPress={() => router.push('/progress/records')} />
       <Button variant="secondary" title="Edit training profile" onPress={() => router.push('/onboarding')} />
+      <Button variant="secondary" icon={<Ionicons name="shield-checkmark-outline" size={16} color={colors.text} />} title="Privacy & wellbeing" onPress={() => router.push('/settings/privacy')} />
       <PushToggle />
       <SyncSetup />
       <Button title="Sign out" variant="danger" onPress={signOut} />

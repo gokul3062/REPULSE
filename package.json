@@ -65,7 +65,8 @@
     "push:keys": "npx web-push generate-vapid-keys",
     "test:e2e": "supabase db reset && node scripts/e2e-local.mjs",
     "test:e2e:feed": "node scripts/e2e/feed-social.mjs",
-    "seed:demo": "node scripts/seed-demo.mjs"
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "test:ui": "node scripts/ui-check.mjs"
   },
   "private": true
 }

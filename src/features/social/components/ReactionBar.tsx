@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { ZoomIn } from 'react-native-reanimated'
 import { Text } from '@/components/ui'
+import { useMySquads } from '@/features/squads/hooks'
+import { isKindReaction, KIND_REACTIONS } from '@/features/wellbeing'
 import type { ReactionCount } from '@/features/workouts/types'
 import { haptics } from '@/lib/haptics'
 import { colors, radius, space } from '@/theme'
@@ -21,10 +23,16 @@ interface Props {
 /**
  * Reactions row: tap 🔥 to toggle it, long-press (or the smiley) for the picker 🔥 💪 👏 😤 🏆.
  * Other emojis people used show as pills you can tap to join in / take back.
+ *
+ * Kind-only squads: the database only accepts KIND_REACTIONS on a workout whose owner shares a kind-mode squad with
+ * me. The bar doesn't know which squads the owner is in, so if any of my squads is kind-only the picker offers the
+ * kind set and non-kind pills can only be taken back, never joined.
  */
 export function ReactionBar({ checkinId, reactions, mine, commentCount, onCommentPress }: Props) {
   const toggle = useToggleReaction()
   const [pickerOpen, setPickerOpen] = useState(false)
+  const { data: squads } = useMySquads()
+  const kindOnly = squads?.some((s) => s.kind_mode) ?? false
 
   const countOf = (emoji: string) => reactions.find((r) => r.emoji === emoji)?.count ?? 0
   const set = (emoji: string, on: boolean) => {
@@ -58,12 +66,14 @@ export function ReactionBar({ checkinId, reactions, mine, commentCount, onCommen
 
       {others.map((r) => {
         const on = mine.includes(r.emoji)
+        const locked = kindOnly && !on && !isKindReaction(r.emoji)
         return (
           <Pressable
             key={r.emoji}
             accessibilityRole="button"
             accessibilityLabel={`${r.emoji} ${r.count}`}
-            accessibilityState={{ selected: on }}
+            accessibilityState={{ selected: on, disabled: locked }}
+            disabled={locked}
             onPress={() => flip(r.emoji)}
             hitSlop={4}
             style={[styles.pill, on && styles.pillOn]}
@@ -88,6 +98,7 @@ export function ReactionBar({ checkinId, reactions, mine, commentCount, onCommen
 
       <ReactionPicker
         visible={pickerOpen}
+        emojis={kindOnly ? KIND_REACTIONS : REACTION_EMOJIS}
         mine={mine}
         onClose={() => setPickerOpen(false)}
         onPick={(emoji) => {
@@ -99,12 +110,26 @@ export function ReactionBar({ checkinId, reactions, mine, commentCount, onCommen
   )
 }
 
-function ReactionPicker({ visible, mine, onClose, onPick }: { visible: boolean; mine: string[]; onClose: () => void; onPick: (emoji: string) => void }) {
+function ReactionPicker({
+  visible,
+  emojis,
+  mine,
+  onClose,
+  onPick,
+}: {
+  visible: boolean
+  emojis: readonly string[]
+  mine: string[]
+  onClose: () => void
+  onPick: (emoji: string) => void
+}) {
+  // More than one row's worth (kind-only set) wraps into a rounded grid of five per row.
+  const wraps = emojis.length > PICKER_PER_ROW
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable accessibilityLabel="Close reactions" style={styles.backdrop} onPress={onClose}>
-        <Animated.View entering={ZoomIn.springify().damping(16)} style={styles.picker}>
-          {REACTION_EMOJIS.map((emoji) => {
+        <Animated.View entering={ZoomIn.springify().damping(16)} style={[styles.picker, wraps && styles.pickerGrid]}>
+          {emojis.map((emoji) => {
             const on = mine.includes(emoji)
             return (
               <Pressable
@@ -113,7 +138,7 @@ function ReactionPicker({ visible, mine, onClose, onPick }: { visible: boolean; 
                 accessibilityLabel={on ? `Remove ${emoji}` : `React ${emoji}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => onPick(emoji)}
-                style={({ pressed }) => [styles.pick, on && styles.pickOn, pressed && { transform: [{ scale: 1.2 }] }]}
+                style={({ pressed }) => [styles.pick, wraps && styles.pickSmall, on && styles.pickOn, pressed && { transform: [{ scale: 1.2 }] }]}
               >
                 <Text style={{ fontSize: 30, lineHeight: 38 }}>{emoji}</Text>
               </Pressable>
@@ -124,6 +149,11 @@ function ReactionPicker({ visible, mine, onClose, onPick }: { visible: boolean; 
     </Modal>
   )
 }
+
+const PICK_SIZE = 52
+/** Grid cells are a touch smaller so five per row still fit a 320 px screen inside the backdrop padding. */
+const GRID_PICK_SIZE = 48
+const PICKER_PER_ROW = 5
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(2) },
@@ -153,6 +183,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  pick: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  pickerGrid: {
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    maxWidth: PICKER_PER_ROW * GRID_PICK_SIZE + (PICKER_PER_ROW - 1) * space(1) + 2 * space(2),
+    borderRadius: radius.xl,
+  },
+  pick: { width: PICK_SIZE, height: PICK_SIZE, borderRadius: PICK_SIZE / 2, alignItems: 'center', justifyContent: 'center' },
+  pickSmall: { width: GRID_PICK_SIZE, height: GRID_PICK_SIZE, borderRadius: GRID_PICK_SIZE / 2 },
   pickOn: { backgroundColor: colors.accentDim },
 })

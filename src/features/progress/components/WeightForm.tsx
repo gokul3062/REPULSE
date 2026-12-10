@@ -53,7 +53,7 @@ export function WeightForm({ draft, onDraft, entries, today, onDone }: { draft: 
           <Input label={`Weight (${units.weightUnit})`} placeholder={units.metric ? '72.5' : '160'} keyboardType="decimal-pad" value={draft.weight} onChangeText={(t) => onDraft({ ...draft, weight: t })} maxLength={6} />
         </View>
         <View style={{ flex: 1 }}>
-          <Input label="Body fat % (optional)" placeholder="18" keyboardType="decimal-pad" value={draft.bodyFat} onChangeText={(t) => onDraft({ ...draft, bodyFat: t })} maxLength={4} />
+          <Input label="Body fat %" placeholder="Optional" keyboardType="decimal-pad" value={draft.bodyFat} onChangeText={(t) => onDraft({ ...draft, bodyFat: t })} maxLength={4} />
         </View>
       </View>
       <Input label="Note (optional)" placeholder="Morning, after coffee…" value={draft.note} onChangeText={(t) => onDraft({ ...draft, note: t })} maxLength={280} />

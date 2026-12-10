@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Avatar, Card, Text } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -29,6 +30,9 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
   const del = useDeleteWorkout()
   const mine = user?.id === checkin.user_id
   const open = () => openWorkout(checkin.id)
+  // A broken or missing photo collapses instead of leaving a big empty block.
+  const [photoFailed, setPhotoFailed] = useState(false)
+  const showPhoto = !!checkin.photo_url && !photoFailed
 
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -62,7 +66,17 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
         )}
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Open workout details" onPress={open}>
-        {checkin.photo_url && <Image source={{ uri: checkin.photo_url }} style={{ width: '100%', aspectRatio: 4 / 5 }} contentFit="cover" transition={200} />}
+        {showPhoto && (
+          <View style={{ paddingHorizontal: space(3) }}>
+            <Image
+              source={{ uri: checkin.photo_url! }}
+              style={{ width: '100%', aspectRatio: 16 / 10, maxHeight: 240, borderRadius: radius.md, backgroundColor: colors.surface2 }}
+              contentFit="cover"
+              transition={200}
+              onError={() => setPhotoFailed(true)}
+            />
+          </View>
+        )}
         <View style={{ paddingHorizontal: space(3), paddingTop: space(3), gap: space(2) }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(4) }}>
             {checkin.duration_min ? <Stat icon="time-outline" value={`${checkin.duration_min} min`} /> : null}

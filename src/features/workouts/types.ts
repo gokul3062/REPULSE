@@ -73,15 +73,19 @@ export interface FeedPage {
 }
 
 export interface WorkoutSet {
+  id: string
   set_number: number
   reps: number | null
   weight_kg: number | null
   duration_sec: number | null
   distance_km: number | null
+  rir: number | null
+  is_warmup: boolean
 }
 
 export interface WorkoutExerciseLog {
   id: string
+  exercise_id: string
   position: number
   name: string
   notes: string | null
@@ -91,7 +95,44 @@ export interface WorkoutExerciseLog {
 export interface WorkoutDetail extends Checkin {
   started_at: string | null
   ended_at: string | null
+  /** Session rating: 1 = rough, 2 = ok, 3 = great. */
+  feel: Feel | null
   exercises: WorkoutExerciseLog[]
+}
+
+export type Feel = 1 | 2 | 3
+
+export const FEELS: { value: Feel; emoji: string; label: string }[] = [
+  { value: 1, emoji: '😮‍💨', label: 'Rough' },
+  { value: 2, emoji: '🙂', label: 'OK' },
+  { value: 3, emoji: '🔥', label: 'Great' },
+]
+
+/** One set from the last session that logged an exercise (weights in kg). */
+export interface HistorySet {
+  reps: number | null
+  weight_kg: number | null
+  duration_sec: number | null
+  distance_km: number | null
+  rir: number | null
+  is_warmup: boolean
+}
+
+/** My own history for one exercise, for the live session ("Last: …", prefill, record checks). */
+export interface ExerciseHistory {
+  last_date: string | null
+  last_sets: HistorySet[]
+  best_e1rm_kg: number | null
+  best_weight_kg: number | null
+}
+
+/** Body of update_workout(). Weights in kg. local_date can never be changed. */
+export interface WorkoutEdit {
+  duration_min?: number
+  caption?: string
+  category?: string
+  feel?: Feel | null
+  sets?: { id: string; weight_kg?: number | null; reps?: number | null }[]
 }
 
 /** Quick photo-only check-in (no session). */

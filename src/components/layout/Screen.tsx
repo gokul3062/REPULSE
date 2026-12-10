@@ -21,6 +21,6 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  scroll: { paddingHorizontal: space(4), paddingTop: space(3), paddingBottom: space(28) },
-  column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', gap: space(4), flex: 1 },
+  scroll: { paddingHorizontal: space(5), paddingTop: space(4), paddingBottom: space(28) },
+  column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', gap: space(5), flex: 1 },
 })

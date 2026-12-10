@@ -12,6 +12,10 @@ export interface Squad {
   rules: string | null
   archived_at: string | null
   created_at: string
+  /** Kind-only mode: positive reactions only (wellbeing migration). */
+  kind_mode?: boolean
+  /** Shows a "no body photos" reminder when members post. */
+  no_body_photos?: boolean
 }
 
 export interface NewSquad {

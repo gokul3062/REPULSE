@@ -75,8 +75,8 @@ Implemented = in `supabase/migrations`. Planned tables are added module by modul
 | workout_likes / comments / comment_reactions | `checkin_reactions` (+ comments) | 🟡 reactions table only – Step 7 |
 | activity_records / daily_activity_summaries | `step_logs` (daily, with source) | 🟡 → normalized `activity_records` (§G JSON shape) – Step 8 |
 | streaks / streak_history | computed by RPC (`current_streak`, `squad_streak`) | 🟡 server-side; schedule + rest days + longest streak – Step 9 |
-| challenges / challenge_participants | — | ⏳ Step 10 |
-| achievements / user_achievements | — | ⏳ Step 10 |
+| challenges / challenge_participants | `squad_challenges` (admins create; progress computed by `squad_challenge_progress` / `squad_challenge_list`, never stored) + per-member `monthly_challenges()` + `comeback_status()` | ✅ `20260109000000_challenges.sql`, e2e `scripts/e2e/challenges.mjs` |
+| achievements / user_achievements | `achievements` (catalogue) + `user_achievements` (progress, earned_at, context); `evaluate_achievements` via deferred check-in trigger + `my_achievements()` / `member_achievements()` | ✅ `20260109000000_challenges.sql` |
 | chat_rooms / chat_messages / chat_reactions | `messages` (one room per squad) | 🟡 text only – Step 11 |
 | notifications / notification_preferences | `push_subscriptions` | 🟡 push only – Step 12 |
 | health_connections | `sync_tokens` | 🟡 – Step 8 |
@@ -98,7 +98,7 @@ Conventions: UUID PKs, FKs with explicit `on delete`, `created_at`/`updated_at` 
 | 13–16 | Start workout / camera / preview / posted | `/workout` | ✅ |
 | 17–18 | Workout details / history | `/workouts/[id]`, `/profile/history` | ⏳ Step 7 |
 | 19–21 | Steps / health settings / streak calendar | `/activity`, `/settings/health`, `/streaks` | 🟡 steps card ✅ |
-| 22 | Achievements | `/achievements` | ⏳ |
+| 22 | Achievements | `/achievements` (trophy cabinet), `/challenges/[id]` (squad challenge board) | ✅ |
 | 23 | Leaderboard | `/ranks` | ✅ (podium, steps vs workouts) |
 | 24 | Notifications | `/notifications` | ⏳ |
 | 25–27 | Profile / edit / settings | `/profile`, `/profile/edit`, `/settings` | 🟡 |
@@ -140,7 +140,7 @@ Brand: `assets/brand/logo.svg` (blueprint-grid lightning bolt). Light theme: tok
 | 7 | Feed & social (likes, comments, reactions, report, delete, pagination) | ⏳ |
 | 8 | Health integration & steps (adapters, demo data labelled, history charts) | 🟡 manual + iOS Shortcut |
 | 9 | Streak engine & leaderboards (schedule, rest days, longest, calendar) | 🟡 |
-| 10 | Challenges & achievements | ⏳ |
+| 10 | Challenges & achievements | ✅ trophies, monthly + squad challenges, comeback mode, "10 minutes counts" |
 | 11 | Real-time chat (reactions, replies, images, read receipts) | 🟡 text + realtime ✅ |
 | 12 | Notifications (in-app centre + preferences + push) | 🟡 web push |
 | 13 | Admin dashboard | ⏳ |

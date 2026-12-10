@@ -159,13 +159,15 @@ check('feed: outsider cannot read another squad’s feed', (await carol.c.rpc('f
 for (let i = 0; i < 3; i++) await logWorkout(bob.c, bob.user.id)
 const seen = []
 let cursor = null
-for (let i = 0; i < 5; i++) {
+for (let i = 0; i < 100; i++) {
   const res = await alice.c.rpc('feed_page', { p_squad: A.squadId, p_limit: 2, p_before: cursor?.created_at ?? null, p_before_id: cursor?.id ?? null })
   if (res.error || res.data.length === 0) break
   seen.push(...res.data.map((r) => r.id))
   cursor = res.data[res.data.length - 1]
 }
-check('feed: squad feed paginates without gaps or duplicates', seen.length === 4 && new Set(seen).size === 4, `${seen.length} items`)
+// The founder is in every test squad and may have seeded workouts, so compare against one big page instead of a fixed count.
+const all = ((await alice.c.rpc('feed_page', { p_squad: A.squadId, p_limit: 50 })).data ?? []).map((r) => r.id)
+check('feed: squad feed paginates without gaps or duplicates', seen.length >= 4 && new Set(seen).size === seen.length && JSON.stringify(seen) === JSON.stringify(all), `${seen.length} paged vs ${all.length}`)
 check('feed: squad feed is newest-first and ends with the first workout', seen[3] === W)
 const sorted = await alice.c.rpc('feed_page', { p_squad: A.squadId, p_limit: 15 })
 check('feed: squad filter only returns squad members', sorted.data?.every((r) => [alice.user.id, bob.user.id, f.user.id].includes(r.user_id)))

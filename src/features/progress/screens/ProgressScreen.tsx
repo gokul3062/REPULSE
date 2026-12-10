@@ -6,7 +6,8 @@ import { Screen } from '@/components/layout/Screen'
 import { ErrorText, Segmented } from '@/components/ui'
 import { errorMessage } from '@/lib/errors'
 import { space } from '@/theme'
-import { BackButton, CardSkeleton } from '../components/bits'
+import { CardSkeleton } from '../components/bits'
+import { HubLinks } from '../components/HubLinks'
 import { BodyTab } from '../components/BodyTab'
 import { EffortTab } from '../components/EffortTab'
 import { LiftsTab } from '../components/LiftsTab'
@@ -24,7 +25,7 @@ const TABS: { value: ProgressTab; label: string }[] = [
 
 const isTab = (v: unknown): v is ProgressTab => TABS.some((t) => t.value === v)
 
-/** /progress?tab=overview|body|lifts|effort */
+/** Progress tab — the hub for everything about me: /progress?tab=overview|body|lifts|effort, plus muscle map, records and badges. */
 export function ProgressScreen() {
   const params = useLocalSearchParams<{ tab?: string }>()
   const [tab, setTab] = useState<ProgressTab>(isTab(params.tab) ? params.tab : 'overview')
@@ -33,14 +34,8 @@ export function ProgressScreen() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space(3) }}>
-        <View style={{ paddingTop: space(4) }}>
-          <BackButton />
-        </View>
-        <View style={{ flex: 1 }}>
-          <PageHeader eyebrow="Progress" title="Your insights" subtitle="Every rep, step and streak, in one place." />
-        </View>
-      </View>
+      <PageHeader eyebrow="Progress" title="Your progress" subtitle="Every rep, step and streak, in one place." />
+      <HubLinks />
       <Segmented value={tab} onChange={setTab} options={TABS} />
       <ErrorText error={error ? errorMessage(error) : null} />
       {tab === 'overview' &&

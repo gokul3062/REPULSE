@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Lottie } from '@/components/motion/Lottie'
@@ -11,8 +12,12 @@ import { CheckinCard } from './CheckinCard'
  * Paginated workout feed (15 per page) with a "Load more" button. Home feed by default, or pass `squadId`
  * for one squad's members. Renders inline (no own scroll view) so it can live inside a `Screen`.
  */
-export function FeedList({ squadId, emptyTitle = 'Quiet in here', emptyHint = 'Nobody has posted yet. Be the one who starts it.' }: { squadId?: string; emptyTitle?: string; emptyHint?: string }) {
+export function FeedList({ squadId, preview, emptyTitle = 'Quiet in here', emptyHint = 'Nobody has posted yet. Be the one who starts it.' }: { squadId?: string; preview?: number; emptyTitle?: string; emptyHint?: string }) {
   const { data: feed, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeed(squadId)
+  // `preview`: show only the first N posts until the user asks for more (keeps Home short).
+  const [expanded, setExpanded] = useState(false)
+  const collapsed = !!preview && !expanded && (feed?.length ?? 0) > preview
+  const shown = collapsed ? feed!.slice(0, preview) : feed
 
   return (
     <View style={{ gap: space(4) }}>
@@ -29,12 +34,13 @@ export function FeedList({ squadId, emptyTitle = 'Quiet in here', emptyHint = 'N
           <EmptyState title={emptyTitle} hint={emptyHint} />
         </Card>
       )}
-      {feed?.map((c, i) => (
+      {shown?.map((c, i) => (
         <Animated.View key={c.id} entering={FadeInDown.delay(Math.min(i % 15, 5) * 60)}>
           <CheckinCard checkin={c} />
         </Animated.View>
       ))}
-      {hasNextPage && <Button variant="secondary" title="Load more" loading={isFetchingNextPage} onPress={() => fetchNextPage()} />}
+      {collapsed && <Button variant="secondary" title="See more activity" onPress={() => setExpanded(true)} />}
+      {!collapsed && hasNextPage && <Button variant="secondary" title="Load more" loading={isFetchingNextPage} onPress={() => fetchNextPage()} />}
     </View>
   )
 }

@@ -10,13 +10,19 @@ export interface SessionSet {
   duration: string // seconds
   distance: string // km or mi
   done: boolean
+  /** Reps in reserve ('' = skipped). */
+  rir?: string
+  /** Warm-up sets are logged but never count towards volume, PRs or e1RM. */
+  warmup?: boolean
+  /** Inline set timer (timed sets): epoch ms while running. */
+  timerStartedAt?: number | null
   /** Template targets shown as placeholders (and used if the set is ticked with empty cells). */
   target?: { reps?: string; weight?: string; duration?: string }
 }
 
 export interface SessionExercise {
   key: string
-  exercise: Pick<Exercise, 'id' | 'name' | 'muscle_group' | 'tracking'>
+  exercise: Pick<Exercise, 'id' | 'name' | 'muscle_group' | 'tracking'> & { equipment?: string }
   notes: string
   sets: SessionSet[]
   /** Rest after a set (template value); defaults to 90 s. */
@@ -32,6 +38,10 @@ export interface WorkoutSession {
   exercises: SessionExercise[]
   distance: string // whole-session distance for running/cycling/walking
   restEndsAt: number | null
+  /** Length of the current rest (seconds) for the progress line. */
+  restTotalSec?: number | null
+  /** Remaining rest (ms) while paused; restEndsAt is null then. */
+  restPausedMs?: number | null
   /** Set when the session was started from a template (rotation advance, "Save as template" naming). */
   templateId?: string | null
   templateName?: string | null
@@ -52,6 +62,15 @@ export interface SessionTemplateInput {
     superset_group: number | null
     /** Progression suggestion for today (kg); falls back to target_weight_kg. */
     suggested_weight_kg?: number | null
+  }[]
+}
+
+/** What startRepeat needs: a past workout's exercises with its numbers (already in the member's unit). */
+export interface SessionRepeatInput {
+  category: WorkoutCategory
+  exercises: {
+    exercise: SessionExercise['exercise']
+    sets: { reps?: string; weight?: string; duration?: string; rir?: string; warmup?: boolean }[]
   }[]
 }
 
@@ -81,7 +100,8 @@ export async function hydrateSession() {
 }
 
 const update = (fn: (s: WorkoutSession) => WorkoutSession) => state && save(fn(state))
-const newSet = (prev?: SessionSet): SessionSet => ({ key: uid(), reps: prev?.reps ?? '', weight: prev?.weight ?? '', duration: prev?.duration ?? '', distance: prev?.distance ?? '', done: false, target: prev?.target })
+const newSet = (prev?: SessionSet): SessionSet => ({ key: uid(), reps: prev?.reps ?? '', weight: prev?.weight ?? '', duration: prev?.duration ?? '', distance: prev?.distance ?? '', done: false, rir: '', warmup: false, target: prev?.target })
+const noRest = { restEndsAt: null, restTotalSec: null, restPausedMs: null }
 
 const str = (n: number | null | undefined) => (n == null ? undefined : String(n))
 
@@ -111,8 +131,33 @@ export const session = {
       }),
     })
   },
+  /** "Repeat this workout": same exercises, last numbers as placeholders. */
+  startRepeat: (input: SessionRepeatInput) =>
+    save({
+      category: input.category,
+      startedAt: new Date().toISOString(),
+      endedAt: null,
+      distance: '',
+      ...noRest,
+      exercises: input.exercises.map((e) => ({
+        key: uid(),
+        exercise: e.exercise,
+        notes: '',
+        sets: (e.sets.length ? e.sets : [{}]).map((x) => ({
+          key: uid(),
+          reps: '',
+          weight: '',
+          duration: '',
+          distance: '',
+          done: false,
+          rir: x.rir ?? '',
+          warmup: !!x.warmup,
+          target: { reps: x.reps, weight: x.weight, duration: x.duration },
+        })),
+      })),
+    }),
   discard: () => save(null),
-  finish: () => update((s) => ({ ...s, endedAt: s.endedAt ?? new Date().toISOString(), restEndsAt: null })),
+  finish: () => update((s) => ({ ...s, endedAt: s.endedAt ?? new Date().toISOString(), ...noRest })),
   resume: () => update((s) => ({ ...s, endedAt: null })),
   setDistance: (distance: string) => update((s) => ({ ...s, distance })),
   addExercise: (exercise: SessionExercise['exercise']) =>
@@ -127,8 +172,18 @@ export const session = {
       ...s,
       exercises: s.exercises.map((e) => (e.key === exKey ? { ...e, sets: e.sets.map((x) => (x.key === setKey ? { ...x, ...patch } : x)) } : e)),
     })),
-  startRest: (seconds: number) => update((s) => ({ ...s, restEndsAt: Date.now() + seconds * 1000 })),
-  skipRest: () => update((s) => ({ ...s, restEndsAt: null })),
+  startRest: (seconds: number) => update((s) => ({ ...s, restEndsAt: Date.now() + seconds * 1000, restTotalSec: seconds, restPausedMs: null })),
+  /** −15 s / +15 s. Works while paused too; the total grows with it so the progress line stays honest. */
+  adjustRest: (deltaSec: number) =>
+    update((s) => {
+      const total = Math.max(1, (s.restTotalSec ?? 90) + Math.max(0, deltaSec))
+      if (s.restPausedMs != null) return { ...s, restPausedMs: Math.max(0, s.restPausedMs + deltaSec * 1000), restTotalSec: total }
+      if (s.restEndsAt == null) return s
+      return { ...s, restEndsAt: Math.max(Date.now(), s.restEndsAt + deltaSec * 1000), restTotalSec: total }
+    }),
+  pauseRest: () => update((s) => (s.restEndsAt == null ? s : { ...s, restPausedMs: Math.max(0, s.restEndsAt - Date.now()), restEndsAt: null })),
+  resumeRest: () => update((s) => (s.restPausedMs == null ? s : { ...s, restEndsAt: Date.now() + s.restPausedMs, restPausedMs: null })),
+  skipRest: () => update((s) => ({ ...s, ...noRest })),
 }
 
 export function useWorkoutSession(): WorkoutSession | null {
@@ -150,6 +205,7 @@ export function sessionTotals(s: WorkoutSession, toKg: number) {
     for (const x of e.sets) {
       if (!x.done) continue
       sets++
+      if (x.warmup) continue
       volumeKg += (Number(x.reps) || 0) * (Number(x.weight) || 0) * toKg
     }
   }

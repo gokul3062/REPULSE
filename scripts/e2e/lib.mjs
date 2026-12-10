@@ -3,7 +3,7 @@
 // writes .test-accounts.local.json in the main repo root).
 import { execSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
 
 const ROOT = '/Users/gokularasann/work-out-ap'
@@ -39,16 +39,75 @@ export function done() {
   }
 }
 
-/** Signed-in client for the founder (platform admin, admin of IRON WOLVES). */
+const ACCOUNTS = `${ROOT}/.test-accounts.local.json`
+const E2E_ADMIN = 'e2e-admin@repulse.test'
+const psql = (sql, opts = {}) =>
+  execSync(`docker exec -i supabase_db_repulse psql -U postgres -d postgres -q -At -v ON_ERROR_STOP=1`, { input: sql, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'], ...opts }).trim()
+
+/**
+ * Signed-in client for the e2e admin: a platform admin used only by tests, so test squads, members and posts never
+ * show up for the demo account (Coach). Created once (through a real invite) and remembered in .test-accounts.local.json.
+ * `squadId` is this run's throwaway E2E squad.
+ */
 export async function founder() {
-  const file = `${ROOT}/.test-accounts.local.json`
-  if (!existsSync(file)) throw new Error('Run `npm run test:e2e` first to create the founder account')
-  const { email, password } = JSON.parse(readFileSync(file, 'utf8')).accounts.Coach
+  if (!existsSync(ACCOUNTS)) throw new Error('Run `npm run test:e2e` first to create the founder account')
+  const file = JSON.parse(readFileSync(ACCOUNTS, 'utf8'))
+  if (!file.accounts['E2E Admin']) file.accounts['E2E Admin'] = await createE2eAdmin(file.accounts.Coach)
+  const { email, password } = file.accounts['E2E Admin']
+  writeFileSync(ACCOUNTS, JSON.stringify(file, null, 2) + '\n')
   const c = client()
   const { data, error } = await c.auth.signInWithPassword({ email, password })
   if (error) throw error
-  const squad = (await c.from('squads').select('id').eq('name', 'IRON WOLVES').single()).data
-  return { c, user: data.user, squadId: squad.id }
+  return { c, user: data.user, squadId: await labSquad(c, data.user.id) }
+}
+
+async function createE2eAdmin(coach) {
+  // Bootstrap through Coach once: a private squad + single-use invite, then Coach leaves and the new account is made platform admin.
+  const c = client()
+  const { error: e1 } = await c.auth.signInWithPassword({ email: coach.email, password: coach.password })
+  if (e1) throw e1
+  const me = (await c.auth.getUser()).data.user
+  const sq = await c.from('squads').insert({ name: 'E2E HOME', created_by: me.id }).select('id').single()
+  if (sq.error) throw sq.error
+  const inv = await c.rpc('create_invitation', { p_squad: sq.data.id, p_expires_in_days: 1, p_max_uses: 1 })
+  if (inv.error) throw inv.error
+  const password = randomBytes(12).toString('base64url') + 'A1!'
+  const { error } = await client().auth.signUp({ email: E2E_ADMIN, password, options: { data: { display_name: 'Test Admin', invite_token: inv.data.token } } })
+  if (error) throw error
+  psql(`update public.profiles set is_admin = true where id = (select id from auth.users where email = '${E2E_ADMIN}');
+        delete from public.squad_members where squad_id = '${sq.data.id}' and user_id = '${me.id}';`)
+  return { email: E2E_ADMIN, password }
+}
+
+let lab = null
+/** One throwaway squad per test run (owned by the founder) — keeps test users and posts out of the demo squads. */
+function labSquad(c, userId) {
+  lab ??= (async () => {
+    pruneTestData()
+    const { data, error } = await c.from('squads').insert({ name: `E2E ${randomBytes(2).toString('hex').toUpperCase()}`, created_by: userId }).select('id').single()
+    if (error) throw error
+    return data.id
+  })()
+  return lab
+}
+
+const E2E_EMAIL = `'-[0-9a-f]{8}@repulse\\.test$'`
+/**
+ * Clears what earlier runs left behind (anything older than 30 min, so parallel runs are safe):
+ * throwaway members are removed from the demo squads, and squads whose only members are the founder
+ * and throwaway users are deleted. Seeded demo accounts (alex@, sarah@ …) never match the pattern.
+ */
+function pruneTestData() {
+  const sql = `
+    delete from public.squad_members m using public.squads s, auth.users u
+      where s.id = m.squad_id and s.name in ('IRON WOLVES', 'NIGHT RUNNERS') and u.id = m.user_id
+        and u.email ~ ${E2E_EMAIL} and u.created_at < now() - interval '30 minutes';
+    delete from public.squads s
+      where s.name not in ('IRON WOLVES', 'NIGHT RUNNERS', 'E2E HOME') and s.created_at < now() - interval '30 minutes'
+        and not exists (select 1 from public.squad_members m join auth.users u on u.id = m.user_id
+                        where m.squad_id = s.id and u.email not in ('coach@repulse.test', '${E2E_ADMIN}') and u.email !~ ${E2E_EMAIL})
+        and s.name <> 'E2E HOME';`
+  psql(sql)
 }
 
 /** Creates a brand-new member through a real invitation (unique email each run). */

@@ -49,7 +49,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home') }} />
       <Tabs.Screen name="squads" options={{ title: sidebar ? 'My Squads' : 'Squad', tabBarIcon: icon('people-outline', 'people') }} />
       <Tabs.Screen name="workout" options={{ title: 'Workout', tabBarIcon: icon('barbell-outline', 'barbell') }} />
-      <Tabs.Screen name="ranks" options={{ title: sidebar ? 'Leaderboard' : 'Ranks', tabBarIcon: icon('trophy-outline', 'trophy') }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('stats-chart-outline', 'stats-chart') }} />
       <Tabs.Screen name="profile" options={{ title: sidebar ? 'My Profile' : 'Profile', tabBarIcon: icon('person-outline', 'person') }} />
     </Tabs>
   )

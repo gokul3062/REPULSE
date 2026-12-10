@@ -89,7 +89,7 @@ export function WorkoutStartScreen() {
           <Text variant="captionStrong" tone="accent">Browse plans</Text>
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(3) }} style={{ marginHorizontal: -space(4) }} contentInset={{ left: space(4), right: space(4) }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(3), paddingHorizontal: space(5) }} style={{ marginHorizontal: -space(5) }}>
         <View style={{ width: space(1) }} />
         {carousel.map((t) => <TemplateTile key={t.id} template={t} onPress={() => router.push(`/workout/templates/${t.id}`)} />)}
         <Pressable onPress={() => router.push('/workout/templates/edit')} style={({ pressed }) => ({ width: 120, minHeight: 132, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center', gap: space(2), backgroundColor: pressed ? colors.surface : 'transparent' })}>

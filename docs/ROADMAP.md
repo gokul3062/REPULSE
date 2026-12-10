@@ -24,6 +24,19 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 24 | Exercise library like the reference: hundreds of exercises with pictures, body-part chips, by-muscle, progressions ("ladders"), create-your-own with photo | ⏳ | X module; needs owner OK to import the public-domain free-exercise-db (~1 MB JSON, images via CDN) |
 | 25 | One login to test everything | ✅ | `npm run seed:demo` → Coach account with a month of data (local only) |
 | 26 | Clear create-account flow | ✅ | "Create account" button on login → invite code/link → register; test invite `wolves-test` (local) |
+| 27 | Softer, less bright lime accent | ✅ | `#A3D64F` everywhere |
+| 28 | Squad invite list: no need to show every invite | ✅ | active invites only; used/expired/revoked collapsed |
+| 29 | Commit + push only once >100 files have changed | ✅ | standing rule |
+| 30 | Automated UI/UX regression check | ✅ | `npm run test:ui` — headless Chrome at 375/320 px, console errors, overflow, screenshot diff vs baseline |
+| 31 | Ranks squad selector broke / segmented tabs left dead space at the end | ✅ | Segmented: equal-width for short labels, scrolling pills that still fill the bar for long ones |
+| 32 | Ranks tab and squad Ranks looked the same → build properly, then: replace the Ranks tab with a new useful module | ✅ | ranks live only inside each squad (full board + Effort/Totals + Hall of fame); tab slot is now the **Progress hub** (owner's pick) with Muscle map / Records / Badges doors |
+| 33 | Feed post too big; demo posts missing | ✅ | compact 16:10 photo (max 240 px), broken photos collapse; e2e tests now use their own admin + throwaway squads so test posts never reach the demo account |
+| 34 | Home top too congested; more space between header and content | ✅ | smaller greeting/avatar/ring, extra header gap |
+| 35 | Home like Cult's layout: simple, spacious, progressive | ✅ | few well-spaced sections (Today → missions → squad → week → challenges → 3-post activity preview with "See more"), swipeable round shortcuts, today's plan folded into the hero |
+| 36 | No outer ring/glow on the + tab button | ✅ | flat solid accent button |
+| 37 | Streak card flame squeezed the text | ✅ | Lottie renders in a fixed, non-shrinking box (all animations) |
+| 38 | Weight form: label wrapping misaligned inputs, blue focus ring | ✅ | single-line labels, accent focus border, no browser outline |
+| 39 | Whole app looks congested → redesign spacing | ✅ / 🔨 | wider page padding (20 px), larger section gaps, roomier cards, smaller display/number/title type; ongoing screen-by-screen polish |
 | 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research ✅ `docs/research/user-needs.md`; 19 gap features mapped to modules P, R, W, N, S, E/D follow-ups |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
@@ -41,14 +54,14 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | B · Progress | charts, streak stats (rest-aware), heatmap calendar, PRs, body weight, steps history | ✅ merged (55/55 e2e) |
 | D · Plans | templates, weekly plan, guided home workouts, exercise instructions | ✅ merged (67/67 e2e) |
 | E · Engagement (Home) | XP & levels, daily missions, streak-at-risk, squad pulse + nudges, squad weekly goal, rank gap | ✅ merged (96/96 e2e) |
-| C · Challenges & achievements | squad challenges, badges, trophy cabinet | ⏳ wave 2 |
+| C · Challenges & achievements | squad challenges, badges, trophy cabinet, monthly challenges, comeback mode, "10 min counts" | ✅ merged (91/91 e2e) |
 | F · Chat extras | replies, reactions, images, read receipts, typing | ⏳ wave 2 |
 | G · GPS & maps | run/walk/ride route tracking, pace/splits, free map tiles | ⏳ wave 2 |
-| W · Session pro | last-time prefill, −/+ steppers, RIR, inline PR badges, sticky rest bar ±15s, warm-up sets, plate math, timed sets, keep-awake, edit saved session, volume bar, 3-face session rating | ⏳ wave 2 |
+| W · Session pro | last-time prefill, −/+ steppers, RIR, inline PR badges, sticky rest bar ±15s, warm-up sets, plate math, timed sets, keep-awake, edit saved session, volume bar, 3-face session rating | ✅ merged (40/40 e2e; warm-ups also excluded from the muscle map) |
 | M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | ✅ merged (39/39 e2e) |
 | R · Squad sessions & history | buddy pairs, "gym together" sessions + RSVP, squad history archive, Squad Wrapped recap | 🔨 started early (standalone) |
-| P · Fair play & wellbeing | effort-normalised leaderboard, sick/injury pause, rank opt-out, per-field privacy, EXIF strip, block/mute, kind-only squads | ⏳ wave 2 (after E + leaderboard merge) |
-| E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ⏳ wave 2 |
+| P · Fair play & wellbeing | effort-normalised leaderboard, sick/injury pause, rank opt-out, per-field privacy, EXIF strip, block/mute, kind-only squads, hall of fame | ✅ merged (106/106 e2e); BreakChip on Home pulse rows still to wire |
+| E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ✅ shipped inside C |
 | D2 · Beginner track | 4-week starter programme, form cue cards, "machine busy" swaps | ⏳ wave 2 |
 | A11y · Accessibility | Dynamic Type, labels, reduced motion, colour-blind-safe palette, adaptive tags | ⏳ polish |
 | X · Exercise library | 800+ public-domain exercises with images, body-part/equipment filters, grid/list, by-muscle, ladders, custom exercise photo | ⏳ wave 2 |

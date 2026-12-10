@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import * as Linking from 'expo-linking'
 import { useState } from 'react'
-import { Platform, Share, View } from 'react-native'
+import { Platform, Pressable, Share, View } from 'react-native'
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { Button, Card, Chip, ErrorText, Spinner, Text } from '@/components/ui'
 import { errorMessage } from '@/lib/errors'
@@ -42,6 +42,8 @@ export function InvitationManager({ squadId, squadName }: { squadId: string; squ
   const [days, setDays] = useState<number | null>(7)
   const [uses, setUses] = useState<number | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
+  const [showPast, setShowPast] = useState(false)
+  const [showAllActive, setShowAllActive] = useState(false)
 
   return (
     <Card style={{ gap: space(4) }}>
@@ -63,28 +65,50 @@ export function InvitationManager({ squadId, squadName }: { squadId: string; squ
       <ErrorText error={create.error ? errorMessage(create.error) : revoke.error ? errorMessage(revoke.error) : null} />
 
       {isLoading && <Spinner />}
-      {invites?.map((inv, i) => {
-        const state = invitationState(inv)
-        const active = state === 'active'
-        return (
-          <Animated.View key={inv.id} entering={FadeInDown.delay(i * 40)} layout={LinearTransition} style={{ gap: space(2), padding: space(3), borderRadius: radius.md, backgroundColor: colors.surface2, opacity: active ? 1 : 0.55 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(2) }}>
-              <Text variant="caption" selectable numberOfLines={1} style={{ flex: 1 }}>{invitationLink(inv.token)}</Text>
-              <Text variant="label" tone={active ? 'accent' : 'muted'}>{state}</Text>
-            </View>
-            <Text variant="caption" tone="muted">
-              Used {inv.use_count}{inv.max_uses ? ` / ${inv.max_uses}` : ''} · {inv.expires_at ? `expires ${new Date(inv.expires_at).toLocaleDateString()}` : 'never expires'}
-            </Text>
-            {active && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
-                <Button size="sm" title={copied === inv.id ? 'Copied!' : 'Share'} icon={<Ionicons name="share-outline" size={14} color={colors.accentText} />} onPress={async () => { await shareInvite(squadName, inv, 'sheet'); setCopied(inv.id); setTimeout(() => setCopied(null), 1500) }} />
-                <Button size="sm" variant="secondary" title="WhatsApp" icon={<Ionicons name="logo-whatsapp" size={14} color={colors.success} />} onPress={() => shareInvite(squadName, inv, 'whatsapp')} />
-                <Button size="sm" variant="ghost" title="Revoke" onPress={() => revoke.mutate(inv.id)} />
+      {(() => {
+        const all = invites ?? []
+        const active = all.filter((inv) => invitationState(inv) === 'active')
+        const past = all.filter((inv) => invitationState(inv) !== 'active')
+        const shownActive = showAllActive ? active : active.slice(0, 3)
+        const row = (inv: Invitation, i: number) => {
+          const state = invitationState(inv)
+          const isActive = state === 'active'
+          return (
+            <Animated.View key={inv.id} entering={FadeInDown.delay(Math.min(i, 5) * 40)} layout={LinearTransition} style={{ gap: space(2), padding: space(3), borderRadius: radius.md, backgroundColor: colors.surface2, opacity: isActive ? 1 : 0.55 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(2) }}>
+                <Text variant="caption" selectable numberOfLines={1} style={{ flex: 1 }}>{invitationLink(inv.token)}</Text>
+                <Text variant="label" tone={isActive ? 'accent' : 'muted'}>{state}</Text>
               </View>
+              <Text variant="caption" tone="muted">
+                Used {inv.use_count}{inv.max_uses ? ` / ${inv.max_uses}` : ''} · {inv.expires_at ? `expires ${new Date(inv.expires_at).toLocaleDateString()}` : 'never expires'}
+              </Text>
+              {isActive && (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+                  <Button size="sm" title={copied === inv.id ? 'Copied!' : 'Share'} icon={<Ionicons name="share-outline" size={14} color={colors.accentText} />} onPress={async () => { await shareInvite(squadName, inv, 'sheet'); setCopied(inv.id); setTimeout(() => setCopied(null), 1500) }} />
+                  <Button size="sm" variant="secondary" title="WhatsApp" icon={<Ionicons name="logo-whatsapp" size={14} color={colors.success} />} onPress={() => shareInvite(squadName, inv, 'whatsapp')} />
+                  <Button size="sm" variant="ghost" title="Revoke" onPress={() => revoke.mutate(inv.id)} />
+                </View>
+              )}
+            </Animated.View>
+          )
+        }
+        return (
+          <>
+            {all.length > 0 && active.length === 0 && <Text variant="caption" tone="muted">No active invitations. Generate a new link above.</Text>}
+            {shownActive.map(row)}
+            {active.length > 3 && (
+              <Button size="sm" variant="ghost" title={showAllActive ? 'Show fewer' : `Show all ${active.length} active`} onPress={() => setShowAllActive((v) => !v)} />
             )}
-          </Animated.View>
+            {past.length > 0 && (
+              <Pressable accessibilityRole="button" onPress={() => setShowPast((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), paddingVertical: space(1) }}>
+                <Ionicons name={showPast ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.muted} />
+                <Text variant="captionStrong" tone="muted">Past invites ({past.length}) · used, expired or revoked</Text>
+              </Pressable>
+            )}
+            {showPast && past.map(row)}
+          </>
         )
-      })}
+      })()}
       {invites?.length === 0 && <Text variant="caption" tone="muted">No invitations yet. Generate one and share it with your squad.</Text>}
     </Card>
   )

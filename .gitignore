@@ -39,3 +39,6 @@ supabase/.branches
 
 # agent worktrees
 .claude/worktrees/
+
+# UI regression screenshots
+.ui-check/

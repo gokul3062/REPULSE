@@ -34,11 +34,11 @@ export const fonts = {
 } as const
 
 export const type = {
-  hero: { fontFamily: fonts.display, fontSize: 64, lineHeight: 60, letterSpacing: 0.5 },
-  display: { fontFamily: fonts.display, fontSize: 44, lineHeight: 44, letterSpacing: 0.4 },
-  number: { fontFamily: fonts.display, fontSize: 34, lineHeight: 36, letterSpacing: 0.5 },
-  title: { fontFamily: fonts.extrabold, fontSize: 24, lineHeight: 30, letterSpacing: -0.6 },
-  heading: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  hero: { fontFamily: fonts.display, fontSize: 52, lineHeight: 52, letterSpacing: 0.5 },
+  display: { fontFamily: fonts.display, fontSize: 36, lineHeight: 38, letterSpacing: 0.4 },
+  number: { fontFamily: fonts.display, fontSize: 30, lineHeight: 32, letterSpacing: 0.5 },
+  title: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 28, letterSpacing: -0.5 },
+  heading: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, letterSpacing: -0.2 },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
   bodyStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },

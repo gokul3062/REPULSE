@@ -18,9 +18,12 @@ import type { Reaction } from '@/features/social/types'
 import { timeAgo } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { colors, MAX_WIDTH, radius, space } from '@/theme'
+import { EditWorkoutSheet } from '../components/EditWorkoutSheet'
 import { WorkoutSummary } from '../components/WorkoutSummary'
-import { useDeleteWorkout, useWorkout } from '../hooks'
-import type { ReactionCount, WorkoutSet } from '../types'
+import { useDeleteWorkout, useExercises, useWorkout } from '../hooks'
+import { fmtNum, fromKg } from '../session/math'
+import { session, useWorkoutSession } from '../session/store'
+import { FEELS, WORKOUT_CATEGORIES, type Exercise, type ReactionCount, type WorkoutCategory, type WorkoutDetail, type WorkoutSet } from '../types'
 import { useUnits } from '../units'
 
 function goBack() {
@@ -37,6 +40,30 @@ function countReactions(list: Reaction[], me?: string): { counts: ReactionCount[
   }
 }
 
+const EDIT_WINDOW_MS = 7 * 86_400_000
+
+/** "Repeat this workout": a new live session with the same exercises and this workout's numbers as placeholders. */
+function repeatWorkout(w: WorkoutDetail, library: Map<string, Exercise>, toKg: number) {
+  const category = (WORKOUT_CATEGORIES.find((c) => c.value === w.category)?.value ?? 'Strength') as WorkoutCategory
+  session.startRepeat({
+    category,
+    exercises: w.exercises.map((e) => {
+      const ex = library.get(e.exercise_id)
+      return {
+        exercise: { id: e.exercise_id, name: ex?.name ?? e.name, muscle_group: ex?.muscle_group ?? 'full_body', tracking: ex?.tracking ?? 'weight_reps', equipment: ex?.equipment },
+        sets: e.sets.map((x) => ({
+          weight: x.weight_kg ? fmtNum(fromKg(x.weight_kg, toKg)) : undefined,
+          reps: x.reps != null ? String(x.reps) : undefined,
+          duration: x.duration_sec != null ? String(x.duration_sec) : undefined,
+          rir: x.rir != null ? fmtNum(x.rir) : undefined,
+          warmup: x.is_warmup,
+        })),
+      }
+    }),
+  })
+  router.push('/workout/session')
+}
+
 function fmtDuration(sec: number) {
   const m = Math.floor(sec / 60)
   const s = sec % 60
@@ -47,7 +74,10 @@ function fmtDuration(sec: number) {
 export function WorkoutDetailScreen() {
   const { id = '', focus } = useLocalSearchParams<{ id: string; focus?: string }>()
   const { user } = useAuth()
-  const { data: workout, isLoading, error } = useWorkout(id)
+  const { data: workout, isLoading, error, dataUpdatedAt } = useWorkout(id)
+  const { data: exercises } = useExercises()
+  const active = useWorkoutSession()
+  const [editing, setEditing] = useState(false)
   const { data: reactions = [] } = useReactions(id)
   const del = useDeleteWorkout()
   const units = useUnits()
@@ -57,6 +87,9 @@ export function WorkoutDetailScreen() {
   const scrolledToComments = useRef(false)
 
   const mine = !!workout && workout.user_id === user?.id
+  // dataUpdatedAt is when we fetched it: a pure stand-in for "now" (the server re-checks the 7 days anyway).
+  const editable = mine && dataUpdatedAt - Date.parse(workout.created_at) < EDIT_WINDOW_MS
+  const feel = FEELS.find((f) => f.value === workout?.feel)
   const { counts, mine: myReactions } = countReactions(reactions, user?.id)
 
   const w = (kg: number) => `${Math.round((kg / units.toKg) * 10) / 10} ${units.weightUnit}`
@@ -66,12 +99,14 @@ export function WorkoutDetailScreen() {
       s.reps != null && s.weight_kg ? `${s.reps} × ${w(s.weight_kg)}` : s.reps != null ? `${s.reps} reps` : s.weight_kg ? w(s.weight_kg) : null,
       s.duration_sec ? fmtDuration(s.duration_sec) : null,
       s.distance_km ? d(s.distance_km) : null,
+      s.rir != null ? `RIR ${fmtNum(s.rir)}` : null,
     ]
       .filter(Boolean)
       .join(' · ') || '—'
 
   const actions: SheetAction[] = mine
     ? [
+        ...(editable ? [{ label: 'Edit workout', icon: 'create-outline' as const, onPress: () => setEditing(true) }] : []),
         {
           label: 'Delete workout',
           icon: 'trash-outline',
@@ -150,6 +185,13 @@ export function WorkoutDetailScreen() {
 
                 {workout.caption ? <Text>{workout.caption}</Text> : null}
 
+                {feel && (
+                  <View style={styles.feel}>
+                    <Text style={{ fontSize: 16 }}>{feel.emoji}</Text>
+                    <Text variant="captionStrong" tone="muted">Felt {feel.label.toLowerCase()}</Text>
+                  </View>
+                )}
+
                 {stats.length > 0 && <WorkoutSummary stats={stats} />}
 
                 {workout.exercises.length > 0 && (
@@ -167,7 +209,13 @@ export function WorkoutDetailScreen() {
                           </View>
                           {ex.sets.map((s) => (
                             <View key={s.set_number} style={styles.setRow}>
-                              <Text variant="caption" tone="faint" style={{ width: 44 }}>Set {s.set_number}</Text>
+                              {s.is_warmup ? (
+                                <View style={[styles.warm, { width: 44 }]}>
+                                  <Text variant="captionStrong" style={{ color: '#FFC44D' }}>W</Text>
+                                </View>
+                              ) : (
+                                <Text variant="caption" tone="faint" style={{ width: 44 }}>Set {s.set_number}</Text>
+                              )}
                               <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{setLine(s)}</Text>
                             </View>
                           ))}
@@ -175,6 +223,19 @@ export function WorkoutDetailScreen() {
                         </Card>
                       </Animated.View>
                     ))}
+                  </View>
+                )}
+
+                {mine && workout.exercises.length > 0 && (
+                  <View style={{ gap: space(2) }}>
+                    <Button
+                      variant="secondary"
+                      title="Repeat this workout"
+                      disabled={!!active}
+                      icon={<Ionicons name="repeat" size={18} color={colors.text} />}
+                      onPress={() => repeatWorkout(workout, new Map((exercises ?? []).map((e) => [e.id, e])), units.toKg)}
+                    />
+                    {active && <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>Finish or discard your current workout first.</Text>}
                   </View>
                 )}
 
@@ -198,6 +259,7 @@ export function WorkoutDetailScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
+      {workout && mine && <EditWorkoutSheet workout={workout} visible={editing} onClose={() => setEditing(false)} toKg={units.toKg} weightUnit={units.weightUnit} />}
       <ActionSheet visible={menuOpen} onClose={() => setMenuOpen(false)} actions={actions} />
       {workout && <ReportSheet visible={reporting} onClose={() => setReporting(false)} targetType="workout" targetId={workout.id} />}
     </SafeAreaView>
@@ -223,5 +285,7 @@ const styles = StyleSheet.create({
   sample: { borderRadius: radius.pill, paddingHorizontal: space(2), paddingVertical: 2, borderWidth: 1, borderColor: colors.faint },
   category: { backgroundColor: colors.accentDim, borderRadius: radius.pill, paddingHorizontal: space(2.5), paddingVertical: space(1) },
   exNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' },
+  feel: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space(2), borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: space(1.5), backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  warm: { alignItems: 'flex-start' },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: 2 },
 })

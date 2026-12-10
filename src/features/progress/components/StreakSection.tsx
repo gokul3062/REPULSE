@@ -33,7 +33,7 @@ export function StreakSection({ rows, today, restDays }: { rows: ActivityRow[]; 
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
             {streak > 0 ? <Lottie name="streak" size={72} /> : <Flame active={false} size={40} />}
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <AnimatedNumber value={streak} variant="hero" tone={streak > 0 ? 'accent' : 'muted'} />
               <Text variant="bodyStrong">day streak</Text>
               <Text variant="caption" tone="muted">

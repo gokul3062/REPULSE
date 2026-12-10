@@ -1,7 +1,8 @@
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { Screen } from '@/components/layout/Screen'
-import { Text } from '@/components/ui'
+import { ComebackCard, MonthlyChallengesCard } from '@/features/challenges'
 import {
   useDailyMissions,
   useEngagementSync,
@@ -26,7 +27,8 @@ import { StatsRow } from '@/features/home/components/StatsRow'
 import { StreakBanner } from '@/features/home/components/StreakBanner'
 import { StreaksSheet } from '@/features/home/components/StreaksSheet'
 import { TodayHero } from '@/features/home/components/TodayHero'
-import { QuickLinks, TodayPlanCard } from '@/features/home/components/TodayPlanCard'
+import { Section } from '@/features/home/components/Section'
+import { Shortcuts } from '@/features/home/components/Shortcuts'
 import { useDayFlag } from '@/features/home/hooks'
 import { useProfile } from '@/features/profile/hooks'
 import { StepsCard } from '@/features/steps/components/StepsCard'
@@ -37,8 +39,8 @@ import { localDate } from '@/lib/dates'
 import { space } from '@/theme'
 
 /**
- * Home, ordered for a daily loop: who I am (level) → what's urgent (streak, nudges) → today's action →
- * today's missions → my squad (pulse, goal, rank) → my numbers → steps → squad feed.
+ * Home, in a few calm, well-spaced blocks that go from "now" to "more": today (status, plan, one action,
+ * shortcuts) → daily missions → my squad → my week → challenges → a short squad-activity preview.
  * All queries start in parallel; the squad widgets wait only for the (long-cached) primary squad id.
  */
 export function HomeScreen() {
@@ -76,66 +78,65 @@ export function HomeScreen() {
 
   return (
     <Screen>
-      <Reveal index={0}>
-        <HomeHeader
-          now={now}
-          name={profile?.display_name ?? 'athlete'}
-          avatarUrl={profile?.avatar_url}
-          progression={progression}
-          weekStreak={streakStatus?.week_streak ?? 0}
-          hasNotifications={!!nudges?.length}
-          onOpenLevel={() => setLevelOpen(true)}
-        />
-      </Reveal>
+      <View style={{ gap: space(8) }}>
+        {/* 1 · Today: who I am, anything urgent, the one thing to do, shortcuts. */}
+        <View style={{ gap: space(4) }}>
+          <Reveal index={0}>
+            <HomeHeader
+              now={now}
+              name={profile?.display_name ?? 'athlete'}
+              avatarUrl={profile?.avatar_url}
+              progression={progression}
+              weekStreak={streakStatus?.week_streak ?? 0}
+              hasNotifications={!!nudges?.length}
+              onOpenLevel={() => setLevelOpen(true)}
+            />
+          </Reveal>
+          <StreakBanner status={streakStatus} />
+          <NudgeBanner nudges={nudges} trainedToday={trainedToday} />
+          <ComebackCard />
+          <TodayHero
+            checkedIn={checkedIn}
+            weekDays={week?.days ?? []}
+            goal={profile?.workout_days_per_week ?? 4}
+            restDays={profile?.rest_days ?? []}
+            todayXp={progression?.today_xp ?? 0}
+            restToday={!!streakStatus?.rest_today}
+          />
+          <Reveal index={1}>
+            <Shortcuts />
+          </Reveal>
+        </View>
 
-      <StreakBanner status={streakStatus} />
-      <NudgeBanner nudges={nudges} trainedToday={trainedToday} />
+        {/* 2 · Small daily wins. */}
+        <Section index={2}>
+          <MissionsCard missions={missions} loading={missionsLoading} day={today} squadId={squad?.id} />
+        </Section>
 
-      <TodayHero
-        checkedIn={checkedIn}
-        weekDays={week?.days ?? []}
-        goal={profile?.workout_days_per_week ?? 4}
-        restDays={profile?.rest_days ?? []}
-        todayXp={progression?.today_xp ?? 0}
-        restToday={!!streakStatus?.rest_today}
-      />
+        {/* 3 · The squad. */}
+        {(squadPending || squad) && (
+          <Section index={3} title="Your squad" action="Open" onAction={squad ? () => router.navigate({ pathname: '/squads/[squadId]', params: { squadId: squad.id } }) : undefined}>
+            <SquadPulse squadId={squad?.id} squadName={squad?.name} members={pulse} loading={squadPending} />
+            <SquadGoalCard goal={goal} rank={rank} loading={squadPending} squadId={squad?.id} />
+          </Section>
+        )}
 
-      <Reveal index={1}>
-        <TodayPlanCard trainedToday={trainedToday} restToday={!!streakStatus?.rest_today} />
-      </Reveal>
+        {/* 4 · My numbers, then deeper progress on demand. */}
+        <Section index={4} title="Your week" action="Progress" onAction={() => router.navigate('/progress')}>
+          <StatsRow streak={streak} freezes={streakStatus?.freezes ?? 0} minutes={week?.minutes ?? 0} kcal={week?.calories ?? 0} onStreakPress={() => setStreaksOpen(true)} />
+          <StepsCard />
+          <RecoveryCard day={today} />
+        </Section>
 
-      <Reveal index={1}>
-        <MissionsCard missions={missions} loading={missionsLoading} day={today} squadId={squad?.id} />
-      </Reveal>
+        <Section index={5} title="Challenges" action="Badges" onAction={() => router.push('/achievements')}>
+          <MonthlyChallengesCard />
+        </Section>
 
-      <Reveal index={2}>
-        <SquadPulse squadId={squad?.id} squadName={squad?.name} members={pulse} loading={squadPending} />
-      </Reveal>
-
-      <Reveal index={3}>
-        <SquadGoalCard goal={goal} rank={rank} loading={squadPending} />
-      </Reveal>
-
-      <Reveal index={4}>
-        <StatsRow streak={streak} freezes={streakStatus?.freezes ?? 0} minutes={week?.minutes ?? 0} kcal={week?.calories ?? 0} onStreakPress={() => setStreaksOpen(true)} />
-      </Reveal>
-
-      <RecoveryCard day={today} />
-
-      <Reveal index={5}>
-        <StepsCard />
-      </Reveal>
-
-      <Reveal index={5}>
-        <QuickLinks />
-      </Reveal>
-
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text variant="heading">Squad activity</Text>
-        <Text variant="caption" tone="muted">Live</Text>
+        {/* 5 · What everyone else did — a short preview, more on tap. */}
+        <Section index={5} title="Squad activity">
+          <FeedList preview={3} emptyHint="Nobody has posted yet today. Be the one who starts it." />
+        </Section>
       </View>
-      <FeedList emptyHint="Nobody has posted yet today. Be the one who starts it." />
-      <View style={{ height: space(2) }} />
 
       <LevelSheet visible={levelOpen} onClose={() => setLevelOpen(false)} progression={progression} />
       <StreaksSheet visible={streaksOpen} onClose={() => setStreaksOpen(false)} status={streakStatus} streak={streak} />

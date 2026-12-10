@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
@@ -12,7 +11,7 @@ type IconName = keyof typeof Ionicons.glyphMap
 const ICONS: Record<string, [IconName, IconName]> = {
   index: ['home-outline', 'home'],
   squads: ['people-outline', 'people'],
-  ranks: ['trophy-outline', 'trophy'],
+  progress: ['stats-chart-outline', 'stats-chart'],
   profile: ['person-outline', 'person'],
 }
 
@@ -48,9 +47,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 onPress={onPress}
                 style={({ pressed }) => [styles.fabWrap, pressed && { transform: [{ scale: 0.94 }] }]}
               >
-                <LinearGradient colors={[colors.accent2, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fab}>
+                <View style={styles.fab}>
                   <Ionicons name={focused ? 'flash' : 'add'} size={28} color={colors.accentText} />
-                </LinearGradient>
+                </View>
               </Pressable>
             </View>
           )
@@ -86,16 +85,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, height: ROW, alignItems: 'center', justifyContent: 'center', gap: 3, overflow: 'visible' },
   label: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14, includeFontPadding: false },
   indicator: { position: 'absolute', top: 0, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: colors.accent },
-  fabWrap: {
-    marginTop: -space(6),
-    borderRadius: 32,
-    padding: 4,
-    backgroundColor: colors.bg,
-    shadowColor: colors.accent,
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
-  },
-  fab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  // Flat, solid accent button: no dark ring or glow around it.
+  fabWrap: { marginTop: -space(5), borderRadius: 28 },
+  fab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
 })

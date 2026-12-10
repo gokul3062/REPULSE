@@ -2,6 +2,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { NewAchievementToast } from '@/features/achievements'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { AppProviders } from '@/providers/AppProviders'
 import { useAppFonts } from '@/providers/fonts'
@@ -29,22 +30,26 @@ function RootNavigator() {
   if (!ready) return null
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="(screens)" />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="welcome" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="register" />
-        <Stack.Screen name="forgot-password" />
-      </Stack.Protected>
-      {/* Always reachable: invitation links and the password-reset email landing. */}
-      <Stack.Screen name="join/[code]" />
-      <Stack.Screen name="reset-password" />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(screens)" />
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="welcome" />
+          <Stack.Screen name="login" />
+          <Stack.Screen name="register" />
+          <Stack.Screen name="forgot-password" />
+        </Stack.Protected>
+        {/* Always reachable: invitation links and the password-reset email landing. */}
+        <Stack.Screen name="join/[code]" />
+        <Stack.Screen name="reset-password" />
+      </Stack>
+      {/* New-badge toast overlays every signed-in screen (needs auth + react-query from AppProviders). */}
+      {session && <NewAchievementToast />}
+    </>
   )
 }
 

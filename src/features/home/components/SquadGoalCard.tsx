@@ -15,7 +15,7 @@ function goalCopy(g: SquadGoal) {
   return { pct, line: `Squad is ${pct}% there — ${left} ${left === 1 ? 'workout' : 'workouts'} to go` }
 }
 
-function RankRow({ rank }: { rank: RankGap }) {
+function RankRow({ rank, squadId }: { rank: RankGap; squadId?: string }) {
   const delta = rank.lastRank ? rank.lastRank - rank.rank : 0
   const arrow = delta > 0 ? 'arrow-up' : delta < 0 ? 'arrow-down' : 'remove'
   const tint = delta > 0 ? colors.success : delta < 0 ? colors.danger : colors.faint
@@ -33,7 +33,7 @@ function RankRow({ rank }: { rank: RankGap }) {
       accessibilityLabel={`You’re number ${rank.rank} this week, ${detail}. Open ranks`}
       onPress={() => {
         haptics.tap()
-        router.navigate('/ranks')
+        if (squadId) router.navigate({ pathname: '/squads/[squadId]', params: { squadId, tab: 'ranks' } })
       }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), paddingTop: space(3), borderTopWidth: 1, borderTopColor: colors.border }}
     >
@@ -54,7 +54,7 @@ function RankRow({ rank }: { rank: RankGap }) {
 }
 
 /** Collective weekly progress (animated) + my rank gap in the squad. */
-export function SquadGoalCard({ goal, rank, loading }: { goal?: SquadGoal; rank?: RankGap | null; loading: boolean }) {
+export function SquadGoalCard({ goal, rank, loading, squadId }: { goal?: SquadGoal; rank?: RankGap | null; loading: boolean; squadId?: string }) {
   if (!loading && !goal) return null
   if (loading || !goal) {
     return (
@@ -91,7 +91,7 @@ export function SquadGoalCard({ goal, rank, loading }: { goal?: SquadGoal; rank?
           <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{compact(goal.steps)}/{compact(goal.step_target)}</Text>
         </View>
       </View>
-      {rank && <RankRow rank={rank} />}
+      {rank && <RankRow rank={rank} squadId={squadId} />}
     </Card>
   )
 }

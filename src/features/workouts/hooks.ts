@@ -1,10 +1,10 @@
 import { useEffect, useId } from 'react'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { weekRange } from '@/lib/dates'
-import { createCheckin, createCustomExercise, deleteWorkout, getStreak, getWeekSummary, getWorkout, hasCheckedInToday, listExercises, listFeed, logWorkout } from './api'
-import type { Exercise, FeedCursor, NewCheckin } from './types'
+import { createCheckin, createCustomExercise, deleteWorkout, getExerciseHistory, getStreak, getWeekSummary, getWorkout, hasCheckedInToday, listExercises, listFeed, logWorkout, setWorkoutFeel, updateWorkout } from './api'
+import type { Exercise, ExerciseHistory, Feel, FeedCursor, NewCheckin, WorkoutEdit } from './types'
 
 export const workoutKeys = {
   /** Prefix of every feed query (home feed and per-squad feeds). Invalidate this to refresh all feeds. */
@@ -13,6 +13,7 @@ export const workoutKeys = {
   detail: (id: string) => ['workout', id] as const,
   streak: (userId?: string) => ['streak', userId] as const,
   today: (userId?: string) => ['checked-in-today', userId] as const,
+  history: (exerciseId: string) => ['exercise-history', exerciseId] as const,
 }
 
 /**
@@ -65,7 +66,7 @@ export function useMyWeek() {
 function useInvalidateWorkoutData() {
   const qc = useQueryClient()
   return () => {
-    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['week'], ['squads'], ['leaderboard'], ['engagement'], ['progress'], ['muscle-stats'], ['muscle-exercises']]) qc.invalidateQueries({ queryKey: key })
+    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['week'], ['squads'], ['leaderboard'], ['engagement'], ['progress'], ['muscle-stats'], ['muscle-exercises'], ['exercise-history'], ['workout']]) qc.invalidateQueries({ queryKey: key })
   }
 }
 
@@ -73,6 +74,32 @@ export function useLogWorkout() {
   const { user } = useAuth()
   const invalidate = useInvalidateWorkoutData()
   return useMutation({ mutationFn: (input: Parameters<typeof logWorkout>[1]) => logWorkout(user!.id, input), onSuccess: invalidate })
+}
+
+/** Owner edit (duration, caption, category, rating, set weight/reps). */
+export function useUpdateWorkout(id: string) {
+  const invalidate = useInvalidateWorkoutData()
+  return useMutation({ mutationFn: (edit: WorkoutEdit) => updateWorkout(id, edit), onSuccess: invalidate })
+}
+
+export function useSetWorkoutFeel(id: string) {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (feel: Feel | null) => setWorkoutFeel(id, feel), onSuccess: () => qc.invalidateQueries({ queryKey: workoutKeys.detail(id) }) })
+}
+
+/** "Last time" + bests for every exercise in the live session, keyed by exercise id (fetched once per exercise). */
+export function useExerciseHistories(exerciseIds: string[]): { data: Map<string, ExerciseHistory>; pending: Set<string> } {
+  const ids = [...new Set(exerciseIds)]
+  const results = useQueries({
+    queries: ids.map((id) => ({ queryKey: workoutKeys.history(id), queryFn: () => getExerciseHistory(id), staleTime: 30 * 60_000 })),
+  })
+  const data = new Map<string, ExerciseHistory>()
+  const pending = new Set<string>()
+  results.forEach((r, i) => {
+    if (r.data) data.set(ids[i], r.data)
+    else if (r.isPending && !r.isError) pending.add(ids[i])
+  })
+  return { data, pending }
 }
 
 export function useDeleteWorkout() {

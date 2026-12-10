@@ -2,7 +2,7 @@ import { localDate } from '@/lib/dates'
 import { compressPhoto, uriToArrayBuffer } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import type { WorkoutSession } from './session/store'
-import type { Checkin, Exercise, FeedCursor, FeedPage, NewCheckin, ReactionCount, WorkoutDetail } from './types'
+import type { Checkin, Exercise, ExerciseHistory, Feel, FeedCursor, FeedPage, HistorySet, NewCheckin, ReactionCount, WorkoutDetail, WorkoutEdit } from './types'
 
 const BUCKET = 'checkin-photos'
 
@@ -18,7 +18,7 @@ async function uploadPhoto(userId: string, photoUri: string): Promise<string> {
 /** Full workout: photo upload, then one DB transaction (check-in + exercises + sets). Server computes date & calories. */
 export async function logWorkout(
   userId: string,
-  input: { session: WorkoutSession; photoUri: string; caption?: string; gymName?: string; toKg: number; toKm: number },
+  input: { session: WorkoutSession; photoUri: string; caption?: string; gymName?: string; toKg: number; toKm: number; feel?: Feel | null },
 ): Promise<string> {
   const path = await uploadPhoto(userId, input.photoUri)
   const { session, toKg, toKm } = input
@@ -27,6 +27,7 @@ export async function logWorkout(
     category: session.category,
     caption: input.caption?.trim() || null,
     gym_name: input.gymName?.trim() || null,
+    feel: input.feel ?? null,
     started_at: session.startedAt,
     ended_at: session.endedAt ?? new Date().toISOString(),
     distance_km: session.distance ? Math.round(Number(session.distance) * toKm * 100) / 100 : null,
@@ -41,6 +42,8 @@ export async function logWorkout(
             weight_kg: x.weight ? Math.round(Number(x.weight) * toKg * 100) / 100 : null,
             duration_sec: x.duration ? Number(x.duration) : null,
             distance_km: x.distance ? Math.round(Number(x.distance) * toKm * 100) / 100 : null,
+            rir: x.rir ? Number(x.rir) : null,
+            is_warmup: !!x.warmup,
           })),
       }))
       .filter((e) => e.sets.length > 0),
@@ -140,7 +143,7 @@ export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
   const { data, error } = await supabase
     .from('workout_checkins')
     .select(
-      '*, profiles!workout_checkins_user_id_fkey(display_name, avatar_url), workout_exercises(id, position, notes, exercise_name, workout_sets(set_number, reps, weight_kg, duration_sec, distance_km))',
+      '*, profiles!workout_checkins_user_id_fkey(display_name, avatar_url), workout_exercises(id, exercise_id, position, notes, exercise_name, workout_sets(id, set_number, reps, weight_kg, duration_sec, distance_km, rir, is_warmup))',
     )
     .eq('id', id)
     .is('deleted_at', null)
@@ -153,24 +156,64 @@ export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
     ...toCheckin(r, urlByPath),
     started_at: r.started_at,
     ended_at: r.ended_at,
+    feel: r.feel ?? null,
     exercises: ((r.workout_exercises ?? []) as any[])
       .sort((a, b) => a.position - b.position)
       .map((e) => ({
         id: e.id,
+        exercise_id: e.exercise_id,
         position: e.position,
         name: e.exercise_name ?? 'Exercise',
         notes: e.notes,
         sets: ((e.workout_sets ?? []) as any[])
           .sort((a, b) => a.set_number - b.set_number)
           .map((s) => ({
+            id: s.id,
             set_number: s.set_number,
             reps: s.reps,
             weight_kg: s.weight_kg == null ? null : Number(s.weight_kg),
             duration_sec: s.duration_sec,
             distance_km: s.distance_km == null ? null : Number(s.distance_km),
+            rir: s.rir == null ? null : Number(s.rir),
+            is_warmup: !!s.is_warmup,
           })),
       })),
   }
+}
+
+const numOrNull = (v: unknown) => (v == null ? null : Number(v))
+
+/** My last session's sets for one exercise + my best e1RM / weight (warm-ups excluded). */
+export async function getExerciseHistory(exerciseId: string): Promise<ExerciseHistory> {
+  const { data, error } = await supabase.rpc('exercise_history', { p_exercise: exerciseId }).maybeSingle()
+  if (error) throw error
+  const r = (data ?? {}) as any
+  return {
+    last_date: r.last_date ?? null,
+    last_sets: ((r.last_sets ?? []) as any[]).map(
+      (s): HistorySet => ({
+        reps: s.reps ?? null,
+        weight_kg: numOrNull(s.weight_kg),
+        duration_sec: s.duration_sec ?? null,
+        distance_km: numOrNull(s.distance_km),
+        rir: numOrNull(s.rir),
+        is_warmup: !!s.is_warmup,
+      }),
+    ),
+    best_e1rm_kg: numOrNull(r.best_e1rm_kg),
+    best_weight_kg: numOrNull(r.best_weight_kg),
+  }
+}
+
+/** Owner-only edit within 7 days (server enforces both; the workout day never changes). */
+export async function updateWorkout(id: string, edit: WorkoutEdit) {
+  const { error } = await supabase.rpc('update_workout', { p_id: id, payload: edit })
+  if (error) throw error
+}
+
+export async function setWorkoutFeel(id: string, feel: Feel | null) {
+  const { error } = await supabase.rpc('set_workout_feel', { p_id: id, p_feel: feel })
+  if (error) throw error
 }
 
 export async function getStreak(userId: string): Promise<number> {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 import { colors, fonts, radius, space } from '@/theme'
 import { Text } from './Text'
 
@@ -7,7 +7,7 @@ export function Input({ label, style, ...rest }: TextInputProps & { label?: stri
   const [focused, setFocused] = useState(false)
   return (
     <View style={styles.wrap}>
-      {label && <Text variant="label" tone="muted">{label}</Text>}
+      {label && <Text variant="label" tone="muted" numberOfLines={1}>{label}</Text>}
       <TextInput
         placeholderTextColor={colors.faint}
         {...rest}
@@ -37,6 +37,8 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontFamily: fonts.medium,
+    // Our accent border is the focus indicator; drop the browser's blue outline on web.
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
   focused: { borderColor: colors.accent },
 })

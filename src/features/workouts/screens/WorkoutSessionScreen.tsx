@@ -1,21 +1,24 @@
 import { useKeepAwake } from 'expo-keep-awake'
-import { Ionicons } from '@expo/vector-icons'
 import { Redirect, router } from 'expo-router'
-import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { useRef, useState, type ComponentRef } from 'react'
+import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button, Card, EmptyState, Input, Text } from '@/components/ui'
-import { Screen } from '@/components/layout/Screen'
-import { colors, space } from '@/theme'
+import { colors, MAX_WIDTH, space } from '@/theme'
 import { estimateCalories } from '../calories'
 import { ExerciseCard, type SupersetInfo } from '../components/ExerciseCard'
 import { ExercisePicker } from '../components/ExercisePicker'
-import { RestTimer } from '../components/RestTimer'
-import { SessionTimer, useElapsedSeconds } from '../components/SessionTimer'
-import { session, sessionTotals, useWorkoutSession, type SessionExercise, type WorkoutSession } from '../session/store'
+import { REST_BAR_SPACE, RestBar } from '../components/RestBar'
+import { SessionHeader } from '../components/SessionHeader'
+import { useExerciseHistories, useExercises } from '../hooks'
+import { sessionProgress } from '../session/math'
+import { session, useWorkoutSession, type SessionExercise, type WorkoutSession } from '../session/store'
 import { WORKOUT_CATEGORIES } from '../types'
 import { useUnits } from '../units'
 
-/** Live logging screen (Hevy-style): running clock, exercises with sets, rest timer, running totals. */
+const PAD_TOP = space(3)
+
+/** Live logging screen: fixed header (pager, clock, sets, volume), exercise cards with steppers, sticky rest bar. */
 export function WorkoutSessionScreen() {
   useKeepAwake()
   const s = useWorkoutSession()
@@ -25,69 +28,96 @@ export function WorkoutSessionScreen() {
 
 function Live({ s }: { s: WorkoutSession }) {
   const units = useUnits()
+  const { width } = useWindowDimensions()
+  const compact = width < 360
   const [picking, setPicking] = useState(false)
-  const seconds = useElapsedSeconds(s.startedAt, s.endedAt)
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
+  const positions = useRef(new Map<string, number>())
+  const { data: library } = useExercises()
+  const equipment = new Map((library ?? []).map((e) => [e.id, e.equipment]))
+  const histories = useExerciseHistories(s.exercises.map((e) => e.exercise.id))
   const cat = WORKOUT_CATEGORIES.find((c) => c.value === s.category)
-  const totals = sessionTotals(s, units.toKg)
-  const kcal = estimateCalories(s.category, units.weightKg, seconds / 60)
+  const progress = sessionProgress(s.exercises, histories.data, units.toKg)
   const supersets = supersetInfo(s.exercises)
+  const resting = s.restEndsAt != null || s.restPausedMs != null
+  const setUnits = { metric: units.metric, toKg: units.toKg, weightUnit: units.weightUnit, distanceUnit: units.distanceUnit }
+
+  function jump(i: number) {
+    const y = positions.current.get(s.exercises[i]?.key ?? '')
+    if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y + PAD_TOP - space(2)), animated: true })
+  }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          <Pressable onPress={() => router.back()} hitSlop={10}><Ionicons name="chevron-down" size={26} color={colors.text} /></Pressable>
-          <View style={{ flex: 1 }}>
-            <Text variant="label" tone="accent" numberOfLines={1}>{s.templateName ? `${s.templateName} · ${s.category}` : s.category}</Text>
-            <SessionTimer startedAt={s.startedAt} endedAt={s.endedAt} />
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg }}>
+      <SessionHeader
+        title={s.templateName ? `${s.templateName} · ${s.category}` : s.category}
+        startedAt={s.startedAt}
+        endedAt={s.endedAt}
+        kcal={(sec) => estimateCalories(s.category, units.weightKg, sec / 60)}
+        exercises={s.exercises}
+        sets={{ done: progress.done, total: progress.total }}
+        volume={{ done: progress.volumeKg / units.toKg, planned: progress.plannedKg / units.toKg, unit: units.weightUnit }}
+        onBack={() => router.back()}
+        onFinish={() => {
+          session.finish()
+          router.push('/workout/finish')
+        }}
+        onJump={jump}
+      />
+
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: compact ? space(3) : space(4), paddingTop: PAD_TOP, paddingBottom: resting ? REST_BAR_SPACE + space(6) : space(28) }}>
+          <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', gap: space(4) }}>
+            {!cat?.logsExercises && (
+              <Card style={{ gap: space(2) }}>
+                <Text variant="bodyStrong">Distance ({units.distanceUnit})</Text>
+                <Input placeholder="e.g. 5.2" keyboardType="decimal-pad" value={s.distance} onChangeText={(v) => session.setDistance(v.replace(/[^0-9.]/g, ''))} />
+                <Text variant="caption" tone="muted">Optional. Exercises below are optional for {s.category.toLowerCase()} too.</Text>
+              </Card>
+            )}
+
+            {s.exercises.length === 0 && cat?.logsExercises && (
+              <EmptyState title="No exercises yet" hint="Add your first exercise. We’ll show what you lifted last time and start a rest timer when you tick a set." />
+            )}
+
+            {s.exercises.map((e) => (
+              <ExerciseCard
+                key={e.key}
+                item={e}
+                units={setUnits}
+                superset={supersets.get(e.key)}
+                history={histories.data.get(e.exercise.id)}
+                historyLoading={histories.pending.has(e.exercise.id)}
+                equipment={e.exercise.equipment ?? equipment.get(e.exercise.id)}
+                compact={compact}
+                onLayout={(ev) => positions.current.set(e.key, ev.nativeEvent.layout.y)}
+              />
+            ))}
+
+            <Button variant="secondary" title="+ Add exercise" onPress={() => setPicking(true)} />
+            <Button
+              variant="ghost"
+              title="Discard workout"
+              onPress={() => {
+                session.discard()
+                router.replace('/workout')
+              }}
+            />
           </View>
-          <Button size="sm" title="Finish" onPress={() => { session.finish(); router.push('/workout/finish') }} />
-        </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-        <Card style={{ flexDirection: 'row', justifyContent: 'space-around', paddingVertical: space(3) }}>
-          <Metric value={`~${kcal}`} label="kcal" />
-          <Metric value={String(totals.sets)} label="sets" />
-          <Metric value={`${Math.round(totals.volumeKg / units.toKg).toLocaleString()}`} label={`${units.weightUnit} volume`} />
-        </Card>
-
-        {!cat?.logsExercises && (
-          <Card style={{ gap: space(2) }}>
-            <Text variant="bodyStrong">Distance ({units.distanceUnit})</Text>
-            <Input placeholder="e.g. 5.2" keyboardType="decimal-pad" value={s.distance} onChangeText={(v) => session.setDistance(v.replace(/[^0-9.]/g, ''))} />
-            <Text variant="caption" tone="muted">Optional — exercises below are optional for {s.category.toLowerCase()} too.</Text>
-          </Card>
-        )}
-
-        {s.exercises.length === 0 && cat?.logsExercises && (
-          <EmptyState title="No exercises yet" hint="Add your first exercise and tick each set as you go. A rest timer starts automatically." />
-        )}
-
-        {s.exercises.map((e) => <ExerciseCard key={e.key} item={e} weightUnit={units.weightUnit} distanceUnit={units.distanceUnit} superset={supersets.get(e.key)} />)}
-
-        <Button variant="secondary" title="+ Add exercise" onPress={() => setPicking(true)} />
-        <Button variant="ghost" title="Discard workout" onPress={() => { session.discard(); router.replace('/workout') }} />
-      </Screen>
-
-      {s.restEndsAt && <RestTimer endsAt={s.restEndsAt} />}
+      {resting && <RestBar endsAt={s.restEndsAt} pausedMs={s.restPausedMs ?? null} totalSec={s.restTotalSec ?? 90} />}
 
       <ExercisePicker
         visible={picking}
         onClose={() => setPicking(false)}
         onPick={(ex) => {
-          session.addExercise({ id: ex.id, name: ex.name, muscle_group: ex.muscle_group, tracking: ex.tracking })
+          session.addExercise({ id: ex.id, name: ex.name, muscle_group: ex.muscle_group, tracking: ex.tracking, equipment: ex.equipment })
           setPicking(false)
         }}
       />
-    </View>
-  )
-}
-
-function Metric({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Text variant="heading" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
-      <Text variant="caption" tone="muted">{label}</Text>
-    </View>
+    </SafeAreaView>
   )
 }
 
