@@ -8,7 +8,7 @@ import { ProgressRing } from '@/components/motion/SuccessRing'
 import { Button, Text } from '@/components/ui'
 import { useStartTemplate, useTodayPlan } from '@/features/plans/hooks'
 import { useWorkoutSession } from '@/features/workouts/session/store'
-import { colors, radius, space } from '@/theme'
+import { colors, gradients, radius, space } from '@/theme'
 import { WeekStrip } from './WeekStrip'
 
 /**
@@ -32,8 +32,8 @@ export function TodayHero({ checkedIn, weekDays, goal, restDays, todayXp = 0, re
       : 'No plan for today · set one up'
 
   return (
-    <Animated.View entering={FadeInDown.duration(450)} style={{ borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(163, 214, 79,0.22)' }}>
-      <LinearGradient colors={['#1A2410', colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ padding: space(4), gap: space(4) }}>
+    <Animated.View entering={FadeInDown.duration(450)} style={{ borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.accentBorder }}>
+      <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ padding: space(4), gap: space(4) }}>
         <Glow opacity={0.14} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3.5) }}>
           <ProgressRing value={pct} size={78} stroke={8}>
@@ -66,7 +66,7 @@ export function TodayHero({ checkedIn, weekDays, goal, restDays, todayXp = 0, re
             accessibilityRole="button"
             accessibilityLabel={`${plan.label}: ${planText}. Open plan`}
             onPress={() => router.push('/workout/plan')}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(2.5), paddingVertical: space(2.5), paddingHorizontal: space(3), borderRadius: radius.md, backgroundColor: pressed ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)' })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(2.5), paddingVertical: space(2.5), paddingHorizontal: space(3), borderRadius: radius.md, backgroundColor: pressed ? colors.pressedStrong : colors.pressed })}
           >
             <Ionicons name={planIcon} size={16} color={t ? colors.accent : colors.muted} />
             <Text variant="caption" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>{planText}</Text>

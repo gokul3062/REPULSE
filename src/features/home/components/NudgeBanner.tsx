@@ -16,7 +16,7 @@ export function NudgeBanner({ nudges, trainedToday }: { nudges?: Nudge[]; traine
   const title = others ? `${first} and ${others} ${others === 1 ? 'other' : 'others'} nudged you 💪` : `${first} nudged you 💪`
 
   return (
-    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(163, 214, 79,0.3)', backgroundColor: colors.surface, padding: space(3.5) }}>
+    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: colors.accentBorder, backgroundColor: colors.surface, padding: space(3.5) }}>
       <View style={{ flexDirection: 'row' }}>
         {nudges.slice(0, 3).map((n, i) => (
           <View key={n.id} style={{ marginLeft: i ? -12 : 0, borderRadius: 20, borderWidth: 2, borderColor: colors.surface }}>

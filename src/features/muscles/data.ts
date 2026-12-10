@@ -1,3 +1,4 @@
+import { colors } from '@/theme'
 import { MUSCLES, type Muscle, type MuscleGroupKey, type MuscleMode, type MuscleStat } from './types'
 
 export const MUSCLE_LABELS: Record<Muscle, string> = {
@@ -88,13 +89,13 @@ export function musclesForExercises(list: readonly ExerciseMuscleSource[]): { pr
 // ---------------------------------------------------------------------------------------------------------------
 // Colour scales
 // ---------------------------------------------------------------------------------------------------------------
-export const MUSCLE_IDLE = '#2A2F36'
+export const MUSCLE_IDLE = colors.muscleIdle
 
-/** Stops (0–1) for each mode. Balance & last trained: grey → lime. Recovery: red → amber → lime. */
+/** Stops (0–1) for each mode. Balance & last trained: grey → violet. Recovery: red → amber → green. */
 export const RAMPS: Record<MuscleMode, { stops: number[]; colors: string[] }> = {
-  balance: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#A3D64F'] },
-  last: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#A3D64F'] },
-  recovery: { stops: [0, 0.5, 1], colors: ['#FF5555', '#F5B83D', '#A3D64F'] },
+  balance: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, colors.muscleLow, colors.muscleMid, colors.accent] },
+  last: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, colors.muscleLow, colors.muscleMid, colors.accent] },
+  recovery: { stops: [0, 0.5, 1], colors: [colors.danger, colors.warning, colors.success] },
 }
 
 function hexToRgb(hex: string) {

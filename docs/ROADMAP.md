@@ -8,7 +8,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 |---|---|---|---|
 | 1 | Private squad fitness app (REPULSE), free tiers only (Supabase, Vercel) | ✅ | whole repo |
 | 2 | Mobile-first; iPhone via installable PWA; one Expo codebase for web/Android/iOS | ✅ | `app.json`, `public/`, PWA post-export |
-| 3 | Logo like the reference (lime bolt on dark tile) | ✅ | `assets/brand/` |
+| 3 | Logo like the reference (bolt on dark tile; violet since #41) | ✅ | `assets/brand/` |
 | 4 | Latest-standard dark, interactive, animated UI — not "AI-looking" | 🔨 | Bebas/Inter type, glow, counters, skeletons, Lottie; screen-by-screen pass ongoing |
 | 5 | Use the sent resources (LottieFiles, svgl, particles.casberry, originkit) | 🔨 | Lottie ✅ (`assets/lottie/CREDITS.md`); svgl brand icons ⏳; particles/originkit are web-only → effects rebuilt natively |
 | 6 | Rich multi-step onboarding after sign-up | ✅ | `src/features/onboarding` |
@@ -21,10 +21,10 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 13 | Run DB migrations myself | ✅ | 1–4 applied to hosted (4 on 2026-12-10, owner asked); each new wave migration gets applied after it merges |
 | 22 | Plan screen like the openGym reference (schedule/routines, fixed week/rotation, weekday rows, rest rows, mini muscle figures, share) | 🔨 | D builds the screen; M's MiniBody wired into rows at merge; AI "Coach" deferred to Phase 2 (spec: no AI in Phase 1) |
 | 23 | Floating pill tab bar + seasonal decorations (December lights, festival themes; can be turned off) | ⏳ | polish pass after wave 1 merges |
-| 24 | Exercise library like the reference: hundreds of exercises with pictures, body-part chips, by-muscle, progressions ("ladders"), create-your-own with photo | ⏳ | X module; needs owner OK to import the public-domain free-exercise-db (~1 MB JSON, images via CDN) |
+| 24 | Exercise library like the reference: hundreds of exercises with pictures, body-part chips, by-muscle, progressions ("ladders"), create-your-own with photo | ✅ / ⏳ | module X: 880 free-exercise-db exercises (Unlicense) at `/exercises` — search, body-part chips, filter sheet, 2-col picture grid, detail with moving start/end frames + steps + history + related, create-your-own with photo; session/template picker uses it. Ladders ⏳ |
 | 25 | One login to test everything | ✅ | `npm run seed:demo` → Coach account with a month of data (local only) |
 | 26 | Clear create-account flow | ✅ | "Create account" button on login → invite code/link → register; test invite `wolves-test` (local) |
-| 27 | Softer, less bright lime accent | ✅ | `#A3D64F` everywhere |
+| 27 | Softer, less bright lime accent | ✅ → superseded by #41 | was `#A3D64F` |
 | 28 | Squad invite list: no need to show every invite | ✅ | active invites only; used/expired/revoked collapsed |
 | 29 | Commit + push only once >100 files have changed | ✅ | standing rule |
 | 30 | Automated UI/UX regression check | ✅ | `npm run test:ui` — headless Chrome at 375/320 px, console errors, overflow, screenshot diff vs baseline |
@@ -37,6 +37,8 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 37 | Streak card flame squeezed the text | ✅ | Lottie renders in a fixed, non-shrinking box (all animations) |
 | 38 | Weight form: label wrapping misaligned inputs, blue focus ring | ✅ | single-line labels, accent focus border, no browser outline |
 | 39 | Whole app looks congested → redesign spacing | ✅ / 🔨 | wider page padding (20 px), larger section gaps, roomier cards, smaller display/number/title type; ongoing screen-by-screen polish |
+| 40 | Study Dribbble for every screen; adopt the better pattern per screen, keep ours where it's better | ✅ | `docs/research/ui-inspiration.md` (patterns only, no shots copied) |
+| 41 | Lime isn't a settled colour → unique accent that attracts people | ✅ | electric violet `#8B7BFF`; every colour now a token in `src/theme`; logo, icons, success Lottie recoloured |
 | 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research ✅ `docs/research/user-needs.md`; 19 gap features mapped to modules P, R, W, N, S, E/D follow-ups |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
@@ -64,7 +66,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | E2 · Engagement follow-ups | comeback mode, "10 min counts" minimum check-in | ✅ shipped inside C |
 | D2 · Beginner track | 4-week starter programme, form cue cards, "machine busy" swaps | ⏳ wave 2 |
 | A11y · Accessibility | Dynamic Type, labels, reduced motion, colour-blind-safe palette, adaptive tags | ⏳ polish |
-| X · Exercise library | 800+ public-domain exercises with images, body-part/equipment filters, grid/list, by-muscle, ladders, custom exercise photo | ⏳ wave 2 |
+| X · Exercise library | 800+ public-domain exercises with images, body-part/equipment filters, grid/list, by-muscle, ladders, custom exercise photo | ✅ built (52/52 e2e `scripts/e2e/exercise-library.mjs`); 48 built-ins enriched in place, 832 new rows; ladders still ⏳ |
 | K · Nutrition | macro goals, food diary, Open Food Facts barcode lookup, BMR/TDEE (Mifflin–St Jeor) | ⏳ wave 3 |
 | N · Notifications | in-app centre, preferences, triggers, push | ⏳ wave 3 |
 | H · Admin | users, squads, reports moderation, settings, stats | ⏳ wave 3 |

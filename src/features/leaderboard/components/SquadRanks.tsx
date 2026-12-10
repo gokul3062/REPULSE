@@ -18,12 +18,10 @@ function Block({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 /** A squad's standings — the only place ranks live: full board (Effort | Totals) and its weekly hall of fame. */
-export function SquadRanks({ squadId, squadName }: { squadId: string; squadName: string }) {
+export function SquadRanks({ squadId, squadName, onInvite }: { squadId: string; squadName: string; onInvite?: () => void }) {
   return (
     <View style={{ gap: space(8) }}>
-      <Block title="Leaderboard" hint="Effort compares you with your own normal; Totals is raw numbers.">
-        <Leaderboard key={squadId} squadId={squadId} />
-      </Block>
+      <Leaderboard key={squadId} squadId={squadId} onInvite={onInvite} />
       <Block title="Hall of fame" hint={`Weekly champions in ${squadName}, last 8 weeks`}>
         <HallOfFame squadId={squadId} />
       </Block>

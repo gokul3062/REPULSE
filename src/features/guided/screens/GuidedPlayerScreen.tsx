@@ -16,9 +16,9 @@ import { colors, fonts, MAX_WIDTH, radius, space } from '@/theme'
 import { ROUTINES, routineProgram, timerProgram, type Phase, type Program, type TimerMode } from '../routines'
 
 const PHASE: Record<Phase, { color: string; label: string }> = {
-  prep: { color: '#F3C24A', label: 'Get ready' },
+  prep: { color: colors.warning, label: 'Get ready' },
   work: { color: colors.accent, label: 'Work' },
-  rest: { color: '#4AB8F3', label: 'Rest' },
+  rest: { color: colors.ice, label: 'Rest' },
 }
 
 const WORK_LABEL: Record<string, string> = { tabata: 'rounds', hiit: 'rounds', custom: 'rounds', emom: 'minutes' }

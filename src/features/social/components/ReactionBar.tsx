@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   num: { fontVariant: ['tabular-nums'] },
   add: { flexDirection: 'row', alignItems: 'center', minHeight: 32, paddingHorizontal: space(1.5) },
   comments: { flexDirection: 'row', alignItems: 'center', gap: space(1), marginLeft: 'auto', minHeight: 32, paddingHorizontal: space(1) },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: space(6) },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: space(6) },
   picker: {
     flexDirection: 'row',
     gap: space(1),

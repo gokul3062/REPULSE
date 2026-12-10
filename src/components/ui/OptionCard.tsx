@@ -47,6 +47,6 @@ export function OptionCard({ title, subtitle, icon, selected, onPress, compact }
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4), borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface },
   compact: { padding: space(3) },
-  selected: { borderColor: colors.accent, backgroundColor: '#141A0F' },
+  selected: { borderColor: colors.accent, backgroundColor: colors.accentSurface },
   icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' },
 })

@@ -110,6 +110,17 @@ export function WorkoutStartScreen() {
         <Ionicons name="chevron-forward" size={18} color={colors.faint} />
       </Pressable>
 
+      <Pressable onPress={() => router.push('/exercises')} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4), borderRadius: radius.lg, borderWidth: 1, borderColor: pressed ? colors.accent : colors.border, backgroundColor: pressed ? colors.surface2 : colors.surface })}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="library-outline" size={20} color={colors.accent} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text variant="bodyStrong">Exercise library</Text>
+          <Text variant="caption" tone="muted">880+ exercises with pictures and steps — or create your own.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+      </Pressable>
+
       <Text variant="label" tone="muted">Or choose a type</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
         {WORKOUT_CATEGORIES.map((c, i) => (

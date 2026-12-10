@@ -15,8 +15,8 @@ import type { Checkin } from '../types'
 function Stat({ icon, value }: { icon: keyof typeof Ionicons.glyphMap; value: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={14} color={colors.accent} />
-      <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Ionicons name={icon} size={14} color={colors.faint} />
+      <Text variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
     </View>
   )
 }
@@ -36,7 +36,7 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
 
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3.5) }}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Open ${checkin.display_name}’s workout`} onPress={open} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <Avatar name={checkin.display_name} url={checkin.avatar_url} size={36} />
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -67,18 +67,18 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Open workout details" onPress={open}>
         {showPhoto && (
-          <View style={{ paddingHorizontal: space(3) }}>
+          <View style={{ paddingHorizontal: space(3.5) }}>
             <Image
               source={{ uri: checkin.photo_url! }}
-              style={{ width: '100%', aspectRatio: 16 / 10, maxHeight: 240, borderRadius: radius.md, backgroundColor: colors.surface2 }}
+              style={{ width: '100%', aspectRatio: 16 / 10, maxHeight: 240, borderRadius: radius.lg, backgroundColor: colors.surface2 }}
               contentFit="cover"
               transition={200}
               onError={() => setPhotoFailed(true)}
             />
           </View>
         )}
-        <View style={{ paddingHorizontal: space(3), paddingTop: space(3), gap: space(2) }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(4) }}>
+        <View style={{ paddingHorizontal: space(3.5), paddingTop: space(3), gap: space(2) }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space(4), rowGap: space(1.5) }}>
             {checkin.duration_min ? <Stat icon="time-outline" value={`${checkin.duration_min} min`} /> : null}
             {checkin.calories_kcal ? <Stat icon="flame-outline" value={`${checkin.calories_kcal} kcal`} /> : null}
             {checkin.total_sets > 0 ? <Stat icon="layers-outline" value={`${checkin.total_sets} sets`} /> : null}
@@ -88,7 +88,7 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
           {checkin.caption ? <Text numberOfLines={4}>{checkin.caption}</Text> : null}
         </View>
       </Pressable>
-      <View style={{ padding: space(3), paddingTop: space(2.5) }}>
+      <View style={{ padding: space(3.5), paddingTop: space(2.5) }}>
         <ReactionBar
           checkinId={checkin.id}
           reactions={checkin.reactions ?? []}

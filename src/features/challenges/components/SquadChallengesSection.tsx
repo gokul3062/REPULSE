@@ -23,7 +23,7 @@ function ChallengeRow({ c }: { c: SquadChallengeSummary }) {
         haptics.tap()
         router.push({ pathname: '/challenges/[id]', params: { id: c.id } })
       }}
-      style={({ pressed }) => ({ gap: space(2), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2, opacity: pressed ? 0.85 : ended ? 0.75 : 1 })}
+      style={({ pressed }) => ({ gap: space(2), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', backgroundColor: colors.surface2, opacity: pressed ? 0.85 : ended ? 0.75 : 1 })}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <Ionicons name={METRIC_LABELS[c.metric].icon} size={15} color={reached ? colors.accent : colors.muted} />

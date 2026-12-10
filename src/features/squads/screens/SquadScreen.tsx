@@ -12,12 +12,14 @@ import { InvitationManager } from '@/features/invitations/components/InvitationM
 import { SquadRanks } from '@/features/leaderboard'
 import { SquadSafetySettings } from '@/features/wellbeing'
 import { FeedList } from '@/features/workouts/components/FeedList'
-import { colors, space } from '@/theme'
+import { colors, radius, space } from '@/theme'
 import { MemberList } from '../components/MemberList'
 import { useLeaveSquad, useSquad, useSquadMembers, useSquadStreak } from '../hooks'
 
 type Tab = 'overview' | 'feed' | 'chat' | 'ranks'
 const TABS: Tab[] = ['overview', 'feed', 'chat', 'ranks']
+
+const compactSteps = (n: number) => (n >= 1000 && n % 1000 === 0 ? `${n / 1000}k` : n.toLocaleString())
 
 export function SquadScreen() {
   const { squadId = '', tab: tabParam } = useLocalSearchParams<{ squadId: string; tab?: string }>()
@@ -27,20 +29,29 @@ export function SquadScreen() {
   const { data: members } = useSquadMembers(squadId)
   const { data: streak } = useSquadStreak(squadId)
   const leave = useLeaveSquad(squadId)
+  const [inviteOpen, setInviteOpen] = useState(false)
 
   if (isLoading || !squad) return <Screen><Spinner /></Screen>
   const isAdmin = members?.some((m) => m.user_id === user?.id && m.role === 'admin') ?? false
 
   return (
     <Screen scroll={tab !== 'chat'}>
-      <PageHeader eyebrow="Squad" title={squad.name} subtitle={`${members?.length ?? 0}/${squad.max_members} members · ${squad.weekly_workout_target} workouts & ${squad.weekly_step_target.toLocaleString()} steps / week`} />
-      <Card accent style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-        <Ionicons name="flame" size={28} color={colors.accent} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text variant="title">{streak ?? 0} day{streak === 1 ? '' : 's'}</Text>
-          <Text variant="caption" tone="muted">Squad streak · someone checked in every day</Text>
-        </View>
-      </Card>
+      <PageHeader
+        eyebrow="Squad"
+        title={squad.name}
+        subtitle={`${members?.length ?? 0}/${squad.max_members} members · ${squad.weekly_workout_target} workouts & ${compactSteps(squad.weekly_step_target)} steps a week`}
+        action={
+          // Squad streak as a compact pill in the header instead of a full-width card: same info, half the height.
+          <View
+            accessible
+            accessibilityLabel={`Squad streak: ${streak ?? 0} days in a row with someone checking in`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), backgroundColor: colors.accentDim, borderRadius: radius.pill, paddingHorizontal: space(3), paddingVertical: space(1.5), marginTop: space(4) }}
+          >
+            <Ionicons name="flame" size={16} color={colors.accent} />
+            <Text variant="captionStrong" tone="accent" numberOfLines={1}>{streak ?? 0}d streak</Text>
+          </View>
+        }
+      />
       <Segmented
         value={tab}
         onChange={setTab}
@@ -61,9 +72,19 @@ export function SquadScreen() {
             </Card>
           )}
           <SquadChallengesSection squadId={squadId} canManage={isAdmin} />
-          {isAdmin && <InvitationManager squadId={squadId} squadName={squad.name} />}
+          {isAdmin &&
+            (inviteOpen ? (
+              <InvitationManager squadId={squadId} squadName={squad.name} />
+            ) : (
+              <Button variant="secondary" title="Invite people" icon={<Ionicons name="person-add-outline" size={18} color={colors.text} />} onPress={() => setInviteOpen(true)} />
+            ))}
+          {members && (
+            <View style={{ gap: space(3) }}>
+              <Text variant="heading">Members · {members.length}</Text>
+              <MemberList squadId={squadId} members={members} canManage={isAdmin} />
+            </View>
+          )}
           {isAdmin && <SquadSafetySettings squadId={squadId} />}
-          {members && <MemberList squadId={squadId} members={members} canManage={isAdmin} />}
           <Button
             variant="ghost"
             title="Leave squad"
@@ -76,7 +97,20 @@ export function SquadScreen() {
       )}
       {tab === 'feed' && <FeedList squadId={squadId} emptyTitle="No workouts yet" emptyHint="Nobody in this squad has posted a workout. Log one and set the pace." />}
       {tab === 'chat' && <ChatPanel squadId={squadId} />}
-      {tab === 'ranks' && <SquadRanks squadId={squadId} squadName={squad.name} />}
+      {tab === 'ranks' && (
+        <SquadRanks
+          squadId={squadId}
+          squadName={squad.name}
+          onInvite={
+            isAdmin
+              ? () => {
+                  setTab('overview')
+                  setInviteOpen(true)
+                }
+              : undefined
+          }
+        />
+      )}
     </Screen>
   )
 }

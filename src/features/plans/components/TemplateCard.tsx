@@ -21,7 +21,7 @@ export function TemplateCard({ template, mine, onPress, right }: { template: Wor
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, backgroundColor: pressed ? colors.surface2 : colors.surface, borderWidth: 1, borderColor: colors.border })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, backgroundColor: pressed ? colors.surface2 : colors.surface, borderWidth: 1, borderColor: 'transparent' })}
     >
       <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={categoryIcon(template.category)} size={20} color={colors.accent} />

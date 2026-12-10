@@ -146,9 +146,9 @@ export function MuscleMapScreen() {
           </Card>
 
           {neglected.length > 0 && (
-            <Card style={{ gap: space(3), borderColor: 'rgba(245, 184, 61, 0.35)', backgroundColor: '#1A1710' }}>
+            <Card style={{ gap: space(3), borderColor: colors.warningBorder, backgroundColor: colors.warningSurface }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-                <Ionicons name="alert-circle" size={18} color="#F5B83D" />
+                <Ionicons name="alert-circle" size={18} color={colors.warning} />
                 <Text variant="heading" style={{ flex: 1 }}>Neglected</Text>
                 <Text variant="caption" tone="muted">0 sets in {days}d</Text>
               </View>

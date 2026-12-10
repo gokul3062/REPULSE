@@ -9,6 +9,7 @@ import { colors, space } from '@/theme'
 const ITEMS: { label: string; icon: keyof typeof Ionicons.glyphMap; href: Href }[] = [
   { label: 'My plan', icon: 'calendar-outline', href: '/workout/plan' },
   { label: '10 min', icon: 'timer-outline', href: { pathname: '/workout/quick', params: TEN_MINUTE_PRESET } },
+  { label: 'Library', icon: 'library-outline', href: '/exercises' },
   { label: 'Guided', icon: 'play-circle-outline', href: '/workout/guided' },
   { label: 'Templates', icon: 'albums-outline', href: '/workout/templates' },
   { label: 'Records', icon: 'trophy-outline', href: '/progress/records' },

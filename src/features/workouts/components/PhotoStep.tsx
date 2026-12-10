@@ -42,7 +42,7 @@ export function PhotoStep({ uri, onChange }: { uri: string | null; onChange: (ur
       ) : uri ? (
         <View style={{ borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
           <Image source={{ uri }} style={{ width: '100%', aspectRatio: 4 / 5 }} contentFit="cover" />
-          <Pressable onPress={() => onChange(null)} style={{ position: 'absolute', top: space(3), right: space(3), paddingHorizontal: space(3), paddingVertical: space(2), borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.6)' }}>
+          <Pressable onPress={() => onChange(null)} style={{ position: 'absolute', top: space(3), right: space(3), paddingHorizontal: space(3), paddingVertical: space(2), borderRadius: radius.pill, backgroundColor: colors.scrim }}>
             <Text variant="captionStrong">Retake</Text>
           </Pressable>
         </View>

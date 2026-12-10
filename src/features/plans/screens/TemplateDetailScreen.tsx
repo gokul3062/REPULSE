@@ -143,7 +143,7 @@ function ExerciseRow({ e, index, linkedAbove, linkedBelow, weightUnit, toKg, sug
   return (
     <View style={{ flexDirection: 'row', gap: space(2) }}>
       <View style={{ width: 4, borderRadius: 2, marginTop: linkedAbove ? -space(4) : 0, backgroundColor: linkedAbove || linkedBelow ? colors.accent : 'transparent' }} />
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: 'transparent' }}>
         <Text variant="number" tone="faint" style={{ width: 28, textAlign: 'center' }}>{index + 1}</Text>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong">{e.exercise.name}</Text>

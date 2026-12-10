@@ -20,7 +20,7 @@ const byMuscle = (rows) => Object.fromEntries(rows.map((r) => [r.muscle, r]))
 // ---------------------------------------------------------------- backfill
 const a = await newMember('MuscleA')
 const { data: builtins, error: bErr } = await a.c.from('exercises').select('id, name, muscle_group, primary_muscles, secondary_muscles').is('created_by', null)
-check('built-in exercises readable with muscle columns', !bErr && builtins?.length === 51, bErr?.message ?? `${builtins?.length}`)
+check('built-in exercises readable with muscle columns', !bErr && builtins?.length >= 51, bErr?.message ?? `${builtins?.length}`)
 check('every built-in has primary muscles', builtins?.every((e) => e.primary_muscles.length > 0), builtins?.filter((e) => !e.primary_muscles.length).map((e) => e.name).join(', '))
 const ex = Object.fromEntries((builtins ?? []).map((e) => [e.name, e]))
 check('Bench Press → chest / front_delts + triceps', JSON.stringify(ex['Bench Press']?.primary_muscles) === '["chest"]' && JSON.stringify(ex['Bench Press']?.secondary_muscles) === '["front_delts","triceps"]')

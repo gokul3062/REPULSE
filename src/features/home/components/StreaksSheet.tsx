@@ -32,7 +32,7 @@ export function StreaksSheet({ visible, onClose, status, streak }: { visible: bo
           <Text variant="number">{status?.week_streak ?? 0}</Text>
           <Text variant="caption" tone="muted">week streak</Text>
         </View>
-        <View style={{ flex: 1, backgroundColor: '#0F1A20', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(127,211,255,0.3)', padding: space(4) }}>
+        <View style={{ flex: 1, backgroundColor: colors.iceSurface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.iceBorder, padding: space(4) }}>
           <Text variant="number" style={{ color: ICE }}>{status?.freezes ?? 0}/2</Text>
           <Text variant="caption" tone="muted">❄️ freezes</Text>
         </View>
@@ -60,7 +60,7 @@ export function StreaksSheet({ visible, onClose, status, streak }: { visible: bo
             const got = (status?.week_streak ?? 0) >= m.weeks
             return (
               <View key={m.name} style={{ alignItems: 'center', gap: space(1), width: 58, opacity: got ? 1 : 0.45 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: got ? 'rgba(255,255,255,0.06)' : colors.surface2, borderWidth: 1.5, borderColor: got ? m.color : colors.border }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: got ? colors.pressed : colors.surface2, borderWidth: 1.5, borderColor: got ? m.color : colors.border }}>
                   <Ionicons name={got ? 'medal' : 'lock-closed'} size={got ? 22 : 16} color={got ? m.color : colors.faint} />
                 </View>
                 <Text variant="label" tone={got ? 'default' : 'faint'} style={{ letterSpacing: 0.4 }}>{m.weeks} wk</Text>

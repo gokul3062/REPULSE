@@ -211,7 +211,7 @@ export function WorkoutDetailScreen() {
                             <View key={s.set_number} style={styles.setRow}>
                               {s.is_warmup ? (
                                 <View style={[styles.warm, { width: 44 }]}>
-                                  <Text variant="captionStrong" style={{ color: '#FFC44D' }}>W</Text>
+                                  <Text variant="captionStrong" style={{ color: colors.warning }}>W</Text>
                                 </View>
                               ) : (
                                 <Text variant="caption" tone="faint" style={{ width: 44 }}>Set {s.set_number}</Text>

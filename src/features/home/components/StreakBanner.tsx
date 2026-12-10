@@ -9,10 +9,10 @@ import type { StreakStatus } from '@/features/engagement/types'
 import { celebrate } from '@/lib/celebrate'
 import { errorMessage } from '@/lib/errors'
 import { useNow } from '@/lib/useNow'
-import { radius, space } from '@/theme'
+import { colors, radius, space } from '@/theme'
 
-export const FIRE = '#FF9F43'
-export const ICE = '#7FD3FF'
+export const FIRE = colors.fire
+export const ICE = colors.ice
 
 /** Live hh:mm:ss to a moment (re-renders only itself via the shared clock). */
 function Countdown({ to }: { to: string }) {
@@ -36,7 +36,7 @@ export function StreakBanner({ status }: { status?: StreakStatus }) {
 
   if (status.can_freeze) {
     return (
-      <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(127,211,255,0.35)', backgroundColor: '#0F1A20', padding: space(4), gap: space(3) }}>
+      <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.iceBorder, backgroundColor: colors.iceSurface, padding: space(4), gap: space(3) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <Text style={{ fontSize: 30 }}>❄️</Text>
           <View style={{ flex: 1, gap: space(0.5) }}>
@@ -62,7 +62,7 @@ export function StreakBanner({ status }: { status?: StreakStatus }) {
   if (!atRisk) return null
 
   return (
-    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,159,67,0.4)', backgroundColor: '#1E140A', padding: space(4), gap: space(3) }}>
+    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.fireBorder, backgroundColor: colors.fireSurface, padding: space(4), gap: space(3) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <Flame active size={24} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -70,7 +70,7 @@ export function StreakBanner({ status }: { status?: StreakStatus }) {
           <Text variant="heading" numberOfLines={2}>Keep your {status.streak}-day streak alive</Text>
         </View>
         {status.freezes > 0 && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: radius.pill, backgroundColor: 'rgba(127,211,255,0.12)', paddingHorizontal: space(2), paddingVertical: space(1) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: radius.pill, backgroundColor: colors.iceDim, paddingHorizontal: space(2), paddingVertical: space(1) }}>
             <Text style={{ fontSize: 12 }}>❄️</Text>
             <Text variant="captionStrong" style={{ color: ICE }}>{status.freezes}</Text>
           </View>
@@ -84,7 +84,7 @@ export function StreakBanner({ status }: { status?: StreakStatus }) {
         <Button
           title="Quick check-in"
           size="sm"
-          icon={<Ionicons name="camera" size={16} color="#0A0C08" />}
+          icon={<Ionicons name="camera" size={16} color={colors.accentText} />}
           onPress={() => router.navigate('/workout/quick')}
           style={{ flexGrow: 1 }}
         />

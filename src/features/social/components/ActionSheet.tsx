@@ -49,7 +49,7 @@ export function ActionSheet({ visible, onClose, actions, title }: { visible: boo
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' },
   sheet: {
     width: '100%',
     maxWidth: MAX_WIDTH,

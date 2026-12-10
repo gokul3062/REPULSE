@@ -1,4 +1,5 @@
 /** Shapes returned by the engagement RPCs (supabase/migrations/20260108000000_engagement.sql). */
+import { colors } from '@/theme'
 
 export interface XpBreakdown {
   workouts: number
@@ -112,9 +113,9 @@ export const LEVEL_TIERS = [
 
 /** Week-streak medals (consecutive weeks hitting the personal weekly target). */
 export const WEEK_MEDALS = [
-  { weeks: 4, name: 'Bronze', color: '#D08B5B' },
-  { weeks: 12, name: 'Silver', color: '#C9D1D6' },
-  { weeks: 26, name: 'Gold', color: '#F5C84B' },
-  { weeks: 52, name: 'Platinum', color: '#9EE6E0' },
-  { weeks: 104, name: 'Diamond', color: '#A3D64F' },
+  { weeks: 4, name: 'Bronze', color: colors.bronze },
+  { weeks: 12, name: 'Silver', color: colors.silver },
+  { weeks: 26, name: 'Gold', color: colors.gold },
+  { weeks: 52, name: 'Platinum', color: colors.platinum },
+  { weeks: 104, name: 'Diamond', color: colors.accent },
 ] as const

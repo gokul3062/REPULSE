@@ -42,3 +42,6 @@ supabase/.branches
 
 # UI regression screenshots
 .ui-check/
+
+# Downloaded third-party data (not committed)
+.data/

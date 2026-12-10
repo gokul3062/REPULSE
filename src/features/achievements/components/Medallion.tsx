@@ -84,7 +84,7 @@ export function BadgeTile({ a, width, isNew, onPress }: { a: Achievement; width:
         paddingHorizontal: space(1),
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: isNew ? colors.accent : colors.border,
+        borderColor: isNew ? colors.accent : 'transparent',
         backgroundColor: earned ? colors.surface : colors.bgElevated,
         opacity: pressed ? 0.85 : 1,
       })}

@@ -1,33 +1,61 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, useWindowDimensions, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Screen } from '@/components/layout/Screen'
 import { Lottie } from '@/components/motion/Lottie'
+import { ProgressRing } from '@/components/motion/SuccessRing'
 import { Button, Card, EmptyState, Segmented, Skeleton, Text } from '@/components/ui'
 import { ProgressBar } from '@/features/home/components/ProgressBar'
 import { celebrate } from '@/lib/celebrate'
 import { haptics } from '@/lib/haptics'
-import { colors, MAX_WIDTH, space } from '@/theme'
+import { colors, space } from '@/theme'
 import { AchievementSheet } from '../components/AchievementSheet'
 import { BadgeTile } from '../components/Medallion'
-import { progressLine } from '../format'
+import { iconFor, progressLine } from '../format'
 import { seenToken, useMyAchievements, useSeenAchievements } from '../hooks'
 import { GROUPS, type Achievement } from '../types'
 
 type Filter = 'all' | 'earned' | 'locked'
 const GAP = space(2)
 
-/** Closest locked badge with visible progress: the "next up" nudge. */
-function nextUp(list: Achievement[]) {
-  return list.filter((a) => !a.earned_at && a.progressive && !a.hidden && a.progress > 0).sort((a, b) => b.progress - a.progress)[0]
+/** Closest locked badges with visible progress: the "up next" nudges. */
+function nextUp(list: Achievement[], n = 3) {
+  return list.filter((a) => !a.earned_at && a.progressive && !a.hidden && a.progress > 0).sort((a, b) => b.progress - a.progress).slice(0, n)
+}
+
+/** "Your next badge" row: icon, name + progress line, small progress ring on the right. */
+function NextRow({ a, first, onPress }: { a: Achievement; first: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${a.name}, ${Math.round(a.progress)}%`}
+      onPress={() => {
+        haptics.tap()
+        onPress()
+      }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), paddingHorizontal: space(3.5), borderTopWidth: first ? 0 : 1, borderColor: colors.border, backgroundColor: pressed ? colors.pressed : 'transparent' })}
+    >
+      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={iconFor(a.icon)} size={18} color={colors.muted} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="bodyStrong" numberOfLines={1}>{a.name}</Text>
+        <Text variant="caption" tone="muted" numberOfLines={1}>{progressLine(a)}</Text>
+      </View>
+      <ProgressRing value={a.progress / 100} size={40} stroke={4}>
+        <Text variant="caption" style={{ fontSize: 10 }}>{Math.round(a.progress)}%</Text>
+      </ProgressRing>
+    </Pressable>
+  )
 }
 
 /** /achievements – the trophy cabinet: every badge, lit when earned, with progress rings on the locked ones. */
 export function AchievementsScreen() {
-  const { width } = useWindowDimensions()
+  // Measure the real column (page padding changes over time); tiles always fill the row edge to edge.
+  const [gridW, setGridW] = useState(0)
   const q = useMyAchievements()
   const list = q.data
   const { fresh, markSeen } = useSeenAchievements(list)
@@ -43,8 +71,8 @@ export function AchievementsScreen() {
     markSeen(highlight)
   }, [highlight, markSeen])
 
-  const cols = Math.min(width, MAX_WIDTH) >= 480 ? 4 : 3
-  const tileW = Math.floor((Math.min(width, MAX_WIDTH) - space(8) - GAP * (cols - 1)) / cols)
+  const cols = gridW >= 440 ? 4 : 3
+  const tileW = gridW ? Math.floor((gridW - GAP * (cols - 1)) / cols) : 96
 
   const { earned, total, shelves, next } = useMemo(() => {
     const all = list ?? []
@@ -101,10 +129,19 @@ export function AchievementsScreen() {
               <Text variant="number">{earned}<Text variant="heading" tone="muted"> / {total}</Text></Text>
               <ProgressBar value={total ? earned / total : 0} height={8} />
               <Text variant="caption" tone="muted" numberOfLines={2}>
-                {next ? `Next up: ${next.name} · ${progressLine(next)}` : earned ? 'Every badge here was earned by showing up.' : 'Log a workout to earn your first badge.'}
+                {earned ? 'Badges earned, every one by showing up.' : 'Log a workout to earn your first badge.'}
               </Text>
             </View>
           </Card>
+
+          {next.length > 0 && (
+            <View style={{ gap: space(2) }}>
+              <Text variant="label" tone="muted">Your next badges</Text>
+              <Card style={{ padding: 0, overflow: 'hidden' }}>
+                {next.map((a, i) => <NextRow key={a.key} a={a} first={i === 0} onPress={() => setOpen(a)} />)}
+              </Card>
+            </View>
+          )}
 
           <Segmented<Filter>
             options={[
@@ -116,20 +153,22 @@ export function AchievementsScreen() {
             onChange={setFilter}
           />
 
-          {shelves.length === 0 ? (
-            <EmptyState title={filter === 'earned' ? 'Nothing here yet' : 'You’ve earned them all!'} hint={filter === 'earned' ? 'Your first badge is one workout away.' : 'Legend status. Seriously.'} />
-          ) : (
-            shelves.map((s, si) => (
-              <Animated.View key={s.id} entering={FadeInDown.delay(Math.min(si, 5) * 60).duration(360)} style={{ gap: space(2) }}>
-                <Text variant="label" tone="muted">{s.title}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
-                  {s.items.map((a) => (
-                    <BadgeTile key={a.key} a={a} width={tileW} isNew={!!a.earned_at && highlighted.has(seenToken(a))} onPress={() => setOpen(a)} />
-                  ))}
-                </View>
-              </Animated.View>
-            ))
-          )}
+          <View onLayout={(e) => setGridW(Math.floor(e.nativeEvent.layout.width))} style={{ gap: space(5) }}>
+            {shelves.length === 0 ? (
+              <EmptyState title={filter === 'earned' ? 'Nothing here yet' : 'You’ve earned them all!'} hint={filter === 'earned' ? 'Your first badge is one workout away.' : 'Legend status. Seriously.'} />
+            ) : (
+              shelves.map((s, si) => (
+                <Animated.View key={s.id} entering={FadeInDown.delay(Math.min(si, 5) * 60).duration(360)} style={{ gap: space(2) }}>
+                  <Text variant="label" tone="muted">{s.title}</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+                    {s.items.map((a) => (
+                      <BadgeTile key={a.key} a={a} width={tileW} isNew={!!a.earned_at && highlighted.has(seenToken(a))} onPress={() => setOpen(a)} />
+                    ))}
+                  </View>
+                </Animated.View>
+              ))
+            )}
+          </View>
         </>
       )}
       <AchievementSheet a={open} onClose={() => setOpen(null)} />

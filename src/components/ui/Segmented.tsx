@@ -47,10 +47,10 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.md, padding: 4, borderWidth: 1, borderColor: colors.border },
-  wrapScroll: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  wrap: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4 },
+  wrapScroll: { backgroundColor: colors.surface, borderRadius: radius.pill, overflow: 'hidden' },
   scrollRow: { padding: 4, gap: 4, flexGrow: 1 },
-  item: { flex: 1, minWidth: 0, paddingVertical: space(2.5), paddingHorizontal: space(2), borderRadius: radius.sm, alignItems: 'center' },
-  pill: { flexGrow: 1, paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.sm, alignItems: 'center', maxWidth: 220 },
+  item: { flex: 1, minWidth: 0, paddingVertical: space(2.5), paddingHorizontal: space(2), borderRadius: radius.pill, alignItems: 'center' },
+  pill: { flexGrow: 1, paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.pill, alignItems: 'center', maxWidth: 220 },
   active: { backgroundColor: colors.accent },
 })

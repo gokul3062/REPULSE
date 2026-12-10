@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { colors } from '@/theme'
 
-const FIRE = '#FF9F43'
+const FIRE = colors.fire
 
 /** Streak flame: flickers while the streak is alive, grey and still at 0. */
 export function Flame({ active, size = 26 }: { active: boolean; size?: number }) {

@@ -70,7 +70,7 @@ export function ReportSheet({ visible, onClose, targetType, targetId }: { visibl
 }
 
 const styles = StyleSheet.create({
-  dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+  dim: { flex: 1, backgroundColor: colors.scrim },
   backdrop: { flex: 1 },
   sheet: {
     width: '100%',

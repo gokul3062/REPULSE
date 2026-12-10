@@ -2,7 +2,7 @@ import { localDate } from '@/lib/dates'
 import { compressPhoto, uriToArrayBuffer } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import type { WorkoutSession } from './session/store'
-import type { Checkin, Exercise, ExerciseHistory, Feel, FeedCursor, FeedPage, HistorySet, NewCheckin, ReactionCount, WorkoutDetail, WorkoutEdit } from './types'
+import type { Checkin, ExerciseHistory, Feel, FeedCursor, FeedPage, HistorySet, NewCheckin, ReactionCount, WorkoutDetail, WorkoutEdit } from './types'
 
 const BUCKET = 'checkin-photos'
 
@@ -231,22 +231,6 @@ export async function hasCheckedInToday(userId: string): Promise<boolean> {
     .eq('local_date', localDate())
   if (error) throw error
   return (count ?? 0) > 0
-}
-
-export async function listExercises(): Promise<Exercise[]> {
-  const { data, error } = await supabase.from('exercises').select('*').order('name')
-  if (error) throw error
-  return data as Exercise[]
-}
-
-export async function createCustomExercise(userId: string, name: string, muscleGroup: Exercise['muscle_group']): Promise<Exercise> {
-  const { data, error } = await supabase
-    .from('exercises')
-    .insert({ name: name.trim(), muscle_group: muscleGroup, equipment: 'none', tracking: muscleGroup === 'cardio' ? 'duration' : 'weight_reps', created_by: userId })
-    .select()
-    .single()
-  if (error) throw error
-  return data as Exercise
 }
 
 export async function deleteWorkout(id: string) {

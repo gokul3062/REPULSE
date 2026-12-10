@@ -55,7 +55,7 @@ export function NewAchievementToast() {
           borderWidth: 1,
           borderColor: tint,
           backgroundColor: colors.bgElevated,
-          shadowColor: '#000',
+          shadowColor: colors.shadow,
           shadowOpacity: 0.4,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 8 },

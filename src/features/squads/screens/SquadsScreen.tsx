@@ -7,9 +7,11 @@ import { Screen } from '@/components/layout/Screen'
 import { Card, EmptyState, Spinner, Text } from '@/components/ui'
 import { JoinWithInvite } from '@/features/invitations/components/JoinWithInvite'
 import { useProfile } from '@/features/profile/hooks'
-import { colors, space } from '@/theme'
+import { colors, fonts, onTint, radius, space, tints, type Tint } from '@/theme'
 import { CreateSquadForm } from '../components/CreateSquadForm'
 import { useMySquads } from '../hooks'
+
+const SQUAD_TINTS: Tint[] = ['lilac', 'mint', 'amber', 'sky', 'coral']
 
 export function SquadsScreen() {
   const { data: squads, isLoading } = useMySquads()
@@ -25,13 +27,14 @@ export function SquadsScreen() {
       )}
       {squads?.map((squad, i) => (
         <Animated.View key={squad.id} entering={FadeInDown.delay(i * 60)}>
-          <Pressable onPress={() => open(squad.id)}>
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-              <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="people" size={22} color={colors.accent} />
+          <Pressable accessibilityRole="button" onPress={() => open(squad.id)}>
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(3.5) }}>
+              {/* Each squad gets its own colour tile + monogram, so they're recognisable at a glance. */}
+              <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: tints[SQUAD_TINTS[i % SQUAD_TINTS.length]], alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 28, color: onTint }}>{squad.name.trim().slice(0, 1).toUpperCase()}</Text>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="heading">{squad.name}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text variant="heading" numberOfLines={1}>{squad.name}</Text>
                 <Text variant="caption" tone="muted" numberOfLines={1}>{squad.description || `Target ${squad.weekly_workout_target} workouts / week`}</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.faint} />

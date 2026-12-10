@@ -21,7 +21,7 @@ interface Props {
 
 const bg: Record<Variant, string> = {
   primary: colors.accent,
-  secondary: colors.surface2,
+  secondary: colors.surface3,
   ghost: 'transparent',
   danger: colors.dangerDim,
 }
@@ -30,7 +30,9 @@ export function Button({ title, children, icon, onPress, variant = 'primary', lo
   const scale = useSharedValue(1)
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
   const isDisabled = disabled || loading
-  const tone = variant === 'primary' ? 'onAccent' : variant === 'danger' ? 'danger' : variant === 'ghost' ? 'muted' : 'default'
+  // A disabled primary turns into a quiet grey pill instead of a muddy half-transparent accent.
+  const inert = variant === 'primary' && disabled && !loading
+  const tone = inert ? 'faint' : variant === 'primary' ? 'onAccent' : variant === 'danger' ? 'danger' : variant === 'ghost' ? 'muted' : 'default'
 
   return (
     <Animated.View style={[animated, style]}>
@@ -46,8 +48,7 @@ export function Button({ title, children, icon, onPress, variant = 'primary', lo
         style={[
           styles.base,
           size === 'sm' && styles.sm,
-          { backgroundColor: bg[variant], opacity: isDisabled ? 0.5 : 1 },
-          variant === 'secondary' && styles.bordered,
+          { backgroundColor: inert ? colors.surface2 : bg[variant], opacity: inert || loading ? 1 : isDisabled ? 0.5 : 1 },
         ]}
       >
         {loading ? (
@@ -64,8 +65,7 @@ export function Button({ title, children, icon, onPress, variant = 'primary', lo
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 52, borderRadius: radius.md, paddingHorizontal: space(5), alignItems: 'center', justifyContent: 'center' },
-  sm: { minHeight: 38, paddingHorizontal: space(3), borderRadius: radius.sm },
-  bordered: { borderWidth: 1, borderColor: colors.border },
+  base: { minHeight: 52, borderRadius: radius.pill, paddingHorizontal: space(5), alignItems: 'center', justifyContent: 'center' },
+  sm: { minHeight: 38, paddingHorizontal: space(3.5), borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
 })

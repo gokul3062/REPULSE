@@ -2,10 +2,10 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { Text } from '@/components/ui'
 import { haptics } from '@/lib/haptics'
-import { colors, radius, space } from '@/theme'
+import { accentAlpha, colors, radius, space } from '@/theme'
 
 /** Five shades: empty → full accent. */
-export const HEAT_COLORS = [colors.surface2, 'rgba(163, 214, 79, 0.28)', 'rgba(163, 214, 79, 0.5)', 'rgba(163, 214, 79, 0.75)', colors.accent] as const
+export const HEAT_COLORS = [colors.surface2, accentAlpha(0.28), accentAlpha(0.5), accentAlpha(0.75), colors.accent] as const
 
 /** Default thresholds (minutes): 1–19, 20–39, 40–59, 60+. */
 export const DEFAULT_LEVELS = [1, 20, 40, 60] as const

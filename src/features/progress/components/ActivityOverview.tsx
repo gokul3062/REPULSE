@@ -48,7 +48,7 @@ export function ActivityOverview({ rows, today }: { rows: ActivityRow[]; today: 
           key={period}
           data={bars.map((b) => ({ key: b.key, value: b.minutes, label: b.label }))}
           height={150}
-          highlightKey={period === 'year' ? undefined : today}
+          highlightKey={period !== 'year' && (byKey.get(today)?.minutes ?? 0) > 0 ? today : undefined}
           formatValue={(v) => `${compact(v)}m`}
           formatTooltip={(d) => {
             const b = byKey.get(d.key)!

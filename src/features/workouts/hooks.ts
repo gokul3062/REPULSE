@@ -3,8 +3,9 @@ import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } f
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { weekRange } from '@/lib/dates'
-import { createCheckin, createCustomExercise, deleteWorkout, getExerciseHistory, getStreak, getWeekSummary, getWorkout, hasCheckedInToday, listExercises, listFeed, logWorkout, setWorkoutFeel, updateWorkout } from './api'
-import type { Exercise, ExerciseHistory, Feel, FeedCursor, NewCheckin, WorkoutEdit } from './types'
+import { useExerciseLibrary } from '@/features/exercises/hooks'
+import { createCheckin, deleteWorkout, getExerciseHistory, getStreak, getWeekSummary, getWorkout, hasCheckedInToday, listFeed, logWorkout, setWorkoutFeel, updateWorkout } from './api'
+import type { ExerciseHistory, Feel, FeedCursor, NewCheckin, WorkoutEdit } from './types'
 
 export const workoutKeys = {
   /** Prefix of every feed query (home feed and per-squad feeds). Invalidate this to refresh all feeds. */
@@ -107,16 +108,8 @@ export function useDeleteWorkout() {
   return useMutation({ mutationFn: deleteWorkout, onSuccess: invalidate })
 }
 
-export const useExercises = () => useQuery({ queryKey: ['exercises'], queryFn: listExercises, staleTime: 10 * 60_000 })
-
-export function useCreateExercise() {
-  const { user } = useAuth()
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ name, muscleGroup }: { name: string; muscleGroup: Exercise['muscle_group'] }) => createCustomExercise(user!.id, name, muscleGroup),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['exercises'] }),
-  })
-}
+/** The exercise library (built-in + mine), cached for hours — owned by the exercises feature. */
+export const useExercises = useExerciseLibrary
 
 export function useCreateCheckin() {
   const { user } = useAuth()

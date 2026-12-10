@@ -47,7 +47,7 @@ function Member({ m, pending, onNudge }: { m: PulseMember; pending: boolean; onN
   )
 }
 
-/** Who in my primary squad has trained today: lime ring = done, grey = not yet (with a friendly nudge). */
+/** Who in my primary squad has trained today: accent ring = done, grey = not yet (with a friendly nudge). */
 export function SquadPulse({ squadId, squadName, members, loading }: { squadId?: string; squadName?: string; members?: PulseMember[]; loading: boolean }) {
   const nudge = useSendNudge()
 
@@ -89,7 +89,7 @@ export function SquadPulse({ squadId, squadName, members, loading }: { squadId?:
             ))}
       </ScrollView>
       <Text variant="caption" tone={nudge.error ? 'danger' : 'muted'} style={{ paddingHorizontal: space(4) }}>
-        {nudge.error ? errorMessage(nudge.error) : everyone ? 'Full squad showed up today. That’s how it’s done 🔥' : 'Lime ring = trained today. A nudge is a friendly “come train”, max one a day.'}
+        {nudge.error ? errorMessage(nudge.error) : everyone ? 'Full squad showed up today. That’s how it’s done 🔥' : 'Violet ring = trained today. A nudge is a friendly “come train”, max one a day.'}
       </Text>
     </Card>
   )

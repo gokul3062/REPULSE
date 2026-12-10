@@ -227,9 +227,9 @@ function BmiBar({ value }: { value: number }) {
   const hi = 35
   const pos = Math.max(0, Math.min(1, (value - lo) / (hi - lo)))
   const seg = [
-    { flex: 18.5 - lo, c: '#5FA8D3' },
+    { flex: 18.5 - lo, c: colors.ice },
     { flex: 25 - 18.5, c: colors.success },
-    { flex: 30 - 25, c: '#F5B041' },
+    { flex: 30 - 25, c: colors.warning },
     { flex: hi - 30, c: colors.danger },
   ]
   return (

@@ -1,4 +1,5 @@
 /** Shapes returned by the achievement RPCs (supabase/migrations/20260109000000_challenges.sql). */
+import { colors } from '@/theme'
 
 export type Tier = 'bronze' | 'silver' | 'gold' | 'legend'
 
@@ -33,10 +34,10 @@ export interface EarnedAchievement {
 }
 
 export const TIER_COLORS: Record<Tier, string> = {
-  bronze: '#D08B5B',
-  silver: '#C9D1D6',
-  gold: '#F5C84B',
-  legend: '#A3D64F',
+  bronze: colors.bronze,
+  silver: colors.silver,
+  gold: colors.gold,
+  legend: colors.accent,
 }
 
 export const TIER_LABELS: Record<Tier, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', legend: 'Legend' }

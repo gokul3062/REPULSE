@@ -32,7 +32,7 @@ export function HomeHeader({ now, name, avatarUrl, progression, weekStreak, hasN
   const medal = [...WEEK_MEDALS].reverse().find((m) => weekStreak >= m.weeks)
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2.5), marginBottom: space(2) }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2.5), marginBottom: space(5) }}>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text variant="label" tone="muted" style={{ fontSize: 11 }}>{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</Text>
         <Text variant="display" numberOfLines={2} style={{ fontSize: big, lineHeight: big + 2, marginTop: 2 }}>

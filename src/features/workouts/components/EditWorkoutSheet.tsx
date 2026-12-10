@@ -87,7 +87,7 @@ function Form({ workout, onClose, toKg, weightUnit }: { workout: WorkoutDetail; 
                   <Text variant="bodyStrong">{e.name}</Text>
                   {e.sets.map((s) => (
                     <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-                      <Text variant="captionStrong" tone={s.is_warmup ? 'default' : 'muted'} style={{ width: 28, color: s.is_warmup ? '#FFC44D' : undefined }}>{s.is_warmup ? 'W' : s.set_number}</Text>
+                      <Text variant="captionStrong" tone={s.is_warmup ? 'default' : 'muted'} style={{ width: 28, color: s.is_warmup ? colors.warning : undefined }}>{s.is_warmup ? 'W' : s.set_number}</Text>
                       <Field value={sets[s.id]?.weight ?? ''} suffix={weightUnit} label={`Set ${s.set_number} weight`} onChange={(v) => setSets((d) => ({ ...d, [s.id]: { ...d[s.id], weight: v } }))} />
                       <Text tone="faint">×</Text>
                       <Field value={sets[s.id]?.reps ?? ''} suffix="reps" integer label={`Set ${s.set_number} reps`} onChange={(v) => setSets((d) => ({ ...d, [s.id]: { ...d[s.id], reps: v } }))} />

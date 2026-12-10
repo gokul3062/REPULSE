@@ -2,15 +2,15 @@ import { Ionicons } from '@expo/vector-icons'
 import { View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Glow } from '@/components/motion/Glow'
-import { AnimatedNumber, Card, Text } from '@/components/ui'
+import { AnimatedNumber, BentoTile, Card, Text } from '@/components/ui'
 import { useProfile } from '@/features/profile/hooks'
 import { useUnits } from '@/features/workouts/units'
-import { colors, space } from '@/theme'
+import { onTint, space } from '@/theme'
 import { liftedEquivalence, minutesEquivalence, totals, weightChange, weightTrendTone } from '../calc'
 import { useBodyMetrics, useGoalWeight } from '../hooks'
 import type { ActivityRow } from '../types'
 import { ActivityOverview } from './ActivityOverview'
-import { compact, fmt1, MiniStat } from './bits'
+import { compact, fmt1 } from './bits'
 import { StreakSection } from './StreakSection'
 
 export function OverviewTab({ rows, today }: { rows: ActivityRow[]; today: string }) {
@@ -25,10 +25,10 @@ export function OverviewTab({ rows, today }: { rows: ActivityRow[]; today: strin
         <HeroTotal volumeKg={all.volumeKg} minutes={all.minutes} toKg={units.toKg} weightUnit={units.weightUnit} />
       </Animated.View>
       <Animated.View entering={FadeInDown.delay(60).duration(400)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
-        <MiniStat value={all.workouts} label="Workouts all-time" icon={<Ionicons name="barbell-outline" size={18} color={colors.accent} />} />
-        <MiniStat value={month.workouts} label="This month" icon={<Ionicons name="calendar-outline" size={18} color={colors.accent} />} />
+        <BentoTile tint="lilac" value={all.workouts} label="Total workouts" icon={<Ionicons name="barbell-outline" size={18} color={onTint} />} />
+        <BentoTile tint="amber" value={month.workouts} label="This month" icon={<Ionicons name="calendar-outline" size={18} color={onTint} />} />
         <WeightTile today={today} fitnessGoal={profile?.fitness_goal ?? null} />
-        <MiniStat value={month.minutes} label="Minutes this month" format={compact} icon={<Ionicons name="time-outline" size={18} color={colors.accent} />} />
+        <BentoTile tint="sky" value={month.minutes} label="Min this month" format={compact} icon={<Ionicons name="time-outline" size={18} color={onTint} />} />
       </Animated.View>
       <ActivityOverview rows={rows} today={today} />
       <StreakSection rows={rows} today={today} restDays={profile?.rest_days ?? []} />
@@ -60,20 +60,18 @@ function WeightTile({ today, fitnessGoal }: { today: string; fitnessGoal: string
   const { data: entries = [] } = useBodyMetrics()
   const { data: goal = null } = useGoalWeight()
   const change = weightChange(entries, today, 30)
-  if (!change) {
-    return <MiniStat value={0} label="Weight · log 2 entries" format={() => '—'} icon={<Ionicons name="scale-outline" size={18} color={colors.accent} />} />
-  }
+  const icon = <Ionicons name="scale-outline" size={18} color={onTint} />
+  if (!change) return <BentoTile tint="mint" display="—" label="Log 2 weigh-ins" icon={icon} />
+  // The tile colour carries the verdict: mint = moving toward your goal, coral = away from it.
   const tone = weightTrendTone(change.deltaKg, change.to.weight_kg, goal, fitnessGoal)
-  const color = tone === 'good' ? colors.success : tone === 'bad' ? colors.danger : colors.text
   const delta = change.deltaKg / units.toKg
   return (
-    <Card style={{ flex: 1, minWidth: 140, gap: space(1), padding: space(3.5) }}>
-      <Ionicons name="scale-outline" size={18} color={colors.accent} />
-      <Text variant="number" style={{ color, fontVariant: ['tabular-nums'] }}>
-        {delta > 0 ? '+' : delta < 0 ? '−' : '±'}
-        {fmt1(Math.abs(delta))}
-      </Text>
-      <Text variant="caption" tone="muted" numberOfLines={1}>{units.weightUnit} in 30 days</Text>
-    </Card>
+    <BentoTile
+      tint={tone === 'bad' ? 'coral' : 'mint'}
+      display={`${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${fmt1(Math.abs(delta))}`}
+      label={`${units.weightUnit} in 30 days`}
+      icon={icon}
+      corner={tone === 'neutral' ? undefined : <Ionicons name={tone === 'good' ? 'trending-up' : 'alert-circle-outline'} size={16} color={onTint} />}
+    />
   )
 }

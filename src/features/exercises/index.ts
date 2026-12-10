@@ -1,0 +1,11 @@
+// Public surface of the exercise library for other modules (workouts session picker, plans, muscles).
+export { BodyPartChips } from './components/BodyPartChips'
+export { ExerciseFrames } from './components/ExerciseFrames'
+export { exerciseCaption, ExerciseGridCard } from './components/ExerciseGridCard'
+export { ExerciseThumb } from './components/ExerciseThumb'
+export { FilterSheet } from './components/FilterSheet'
+export { activeFacets, filterExercises, relatedExercises, searchIndex } from './filter'
+export { exerciseKeys, useCreateExercise, useExerciseDetail, useExerciseLibrary } from './hooks'
+export { coverImage, EXERCISE_IMAGE_BASE, exerciseImageUrl, frameUrls } from './images'
+export { EMPTY_FILTER, equipmentLabel, groupLabel, LEVEL_LABELS, type Equipment, type ExerciseDetail, type ExerciseFilter, type LibraryExercise } from './types'
+export { useAddToWorkout } from './useAddToWorkout'

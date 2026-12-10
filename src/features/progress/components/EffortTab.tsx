@@ -4,7 +4,7 @@ import { BarChart, HeatLegend, YearHeatmap } from '@/components/charts'
 import { Card, ErrorText, Text } from '@/components/ui'
 import { useProfile } from '@/features/profile/hooks'
 import { errorMessage } from '@/lib/errors'
-import { colors, space } from '@/theme'
+import { accentAlpha, colors, space } from '@/theme'
 import { addDays, fmtDay, fmtShort, minutesByDay, parseDate } from '../calc'
 import { useStepHistory } from '../hooks'
 import type { ActivityRow } from '../types'
@@ -49,7 +49,7 @@ function StepsHistory({ today }: { today: string }) {
             goal={goal}
             goalLabel={`Goal ${compact(goal)}`}
             highlightKey={today}
-            colorFor={(d) => (d.value >= goal ? colors.accent : 'rgba(163, 214, 79, 0.38)')}
+            colorFor={(d) => (d.key === today ? colors.accent : d.value >= goal ? accentAlpha(0.45) : colors.surface3)}
             formatValue={compact}
             formatTooltip={(d) => `${fmtDay(d.key)} · ${d.value ? `${d.value.toLocaleString()} steps` : 'no steps logged'}`}
           />

@@ -19,3 +19,6 @@ npm run build:web        # static PWA in dist/ (what Vercel deploys)
 - [docs/SETUP.md](docs/SETUP.md) – step-by-step accounts and configuration
 - [docs/UI-RESOURCES.md](docs/UI-RESOURCES.md) – UI libraries and assets
 - [AGENTS.md](AGENTS.md) – Expo SDK notes for AI coding agents
+
+## Credits
+- Exercise library (names, steps, start/end pictures): [free-exercise-db](https://github.com/yuhonas/free-exercise-db) by yuhonas and contributors — released under the [Unlicense](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE) (public domain). Pictures are served from jsDelivr, pinned to one upstream commit. Regenerate the migration with `node scripts/gen-exercise-library.mjs <path-to-exercises.json>`.

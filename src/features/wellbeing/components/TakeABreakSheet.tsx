@@ -85,7 +85,7 @@ export function TakeABreakSheet({ visible, onClose, current }: { visible: boolea
 }
 
 const styles = StyleSheet.create({
-  dim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
+  dim: { flex: 1, backgroundColor: colors.scrim },
   sheet: {
     width: '100%',
     maxWidth: MAX_WIDTH,

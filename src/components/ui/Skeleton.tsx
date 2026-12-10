@@ -16,7 +16,7 @@ export function Skeleton({ width = '100%', height = 16, r = radius.sm }: { width
 /** Placeholder matching a feed post (avatar row + photo + stats). */
 export function PostSkeleton() {
   return (
-    <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, overflow: 'hidden' }}>
+    <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: 'transparent', backgroundColor: colors.surface, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3) }}>
         <Skeleton width={36} height={36} r={18} />
         <View style={{ flex: 1, gap: space(1.5) }}>

@@ -64,7 +64,7 @@ export function ChatPanel({ squadId }: { squadId: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, minHeight: 420, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  wrap: { flex: 1, minHeight: 420, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: 'transparent', overflow: 'hidden' },
   bubble: { maxWidth: '80%', paddingHorizontal: space(3.5), paddingVertical: space(2.5), borderRadius: radius.lg },
   mine: { backgroundColor: colors.accent, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: colors.surface2, borderBottomLeftRadius: 6 },

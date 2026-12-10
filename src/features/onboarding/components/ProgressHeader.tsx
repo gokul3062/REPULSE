@@ -12,7 +12,7 @@ export function ProgressHeader({ step, total, onBack, onSkip }: { step: number; 
       <Pressable accessibilityLabel="Back" onPress={onBack} disabled={!onBack} hitSlop={10} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: onBack ? colors.surface2 : 'transparent' }}>
         {onBack && <Ionicons name="chevron-back" size={20} color={colors.text} />}
       </Pressable>
-      <View style={{ flex: 1, height: 6, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' }}>
+      <View style={{ flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.surface3, overflow: 'hidden' }}>
         <Animated.View style={[{ height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent }, bar]} />
       </View>
       {onSkip ? (

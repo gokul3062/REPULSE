@@ -16,8 +16,8 @@ const BACK_DX = 84
 const VB = { x: 10, y: 1, w: BACK_DX + 80, h: 204 }
 export const BODY_MAP_RATIO = VB.w / VB.h
 
-const SILHOUETTE = '#14181C'
-const CONTOUR = '#323A42'
+const SILHOUETTE = colors.silhouette
+const CONTOUR = colors.contour
 
 /** One muscle plate. Fill colour animates whenever `color` changes. */
 const MusclePath = memo(function MusclePath({
@@ -117,8 +117,8 @@ function Figure({
 }
 
 /**
- * Front + back body map. `values` are 0–1 per muscle; `mode` picks the colour ramp (grey → lime for volume and
- * last trained, red → amber → lime for recovery). `size` is the height in px. Tapping a muscle highlights it
+ * Front + back body map. `values` are 0–1 per muscle; `mode` picks the colour ramp (grey → violet for volume and
+ * last trained, red → amber → green for recovery). `size` is the height in px. Tapping a muscle highlights it
  * (haptic) and calls `onPressMuscle`; pass `selected` to control the highlight from outside.
  */
 export function BodyMap({

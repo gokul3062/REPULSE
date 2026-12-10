@@ -18,7 +18,7 @@ const ICONS: Record<string, [IconName, IconName]> = {
 /** Height of the tappable row (icon + label), excluding the home-indicator inset. */
 const ROW = 60
 
-/** Phone tab bar: fixed row that respects the home indicator, active pill, raised workout button. */
+/** Phone tab bar: fixed row that respects the home indicator, a soft pill behind the active icon, raised workout button. */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const bottom = Math.max(insets.bottom, space(2))
 
@@ -58,8 +58,10 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         const [off, on] = ICONS[route.name] ?? ['ellipse-outline', 'ellipse']
         return (
           <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: focused }} onPress={onPress} style={styles.item}>
-            <Indicator active={focused} />
-            <Ionicons name={focused ? on : off} size={22} color={focused ? colors.accent : colors.faint} />
+            <View style={styles.iconSlot}>
+              <Indicator active={focused} />
+              <Ionicons name={focused ? on : off} size={22} color={focused ? colors.accent : colors.faint} />
+            </View>
             <Text numberOfLines={1} style={[styles.label, { color: focused ? colors.text : colors.faint }]}>
               {label}
             </Text>
@@ -70,8 +72,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   )
 }
 
+/** Soft pill behind the active icon (grows from the centre). */
 function Indicator({ active }: { active: boolean }) {
-  const style = useAnimatedStyle(() => ({ width: withSpring(active ? 20 : 0, { damping: 18 }), opacity: withSpring(active ? 1 : 0) }))
+  const style = useAnimatedStyle(() => ({ width: withSpring(active ? 52 : 24, { damping: 18 }), opacity: withSpring(active ? 1 : 0) }))
   return <Animated.View style={[styles.indicator, style]} />
 }
 
@@ -84,7 +87,8 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1, height: ROW, alignItems: 'center', justifyContent: 'center', gap: 3, overflow: 'visible' },
   label: { fontFamily: fonts.semibold, fontSize: 11, lineHeight: 14, includeFontPadding: false },
-  indicator: { position: 'absolute', top: 0, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: colors.accent },
+  iconSlot: { width: 52, height: 30, alignItems: 'center', justifyContent: 'center' },
+  indicator: { position: 'absolute', height: 30, borderRadius: 15, backgroundColor: colors.accentDim },
   // Flat, solid accent button: no dark ring or glow around it.
   fabWrap: { marginTop: -space(5), borderRadius: 28 },
   fab: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },

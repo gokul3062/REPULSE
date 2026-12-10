@@ -7,7 +7,7 @@ import { BACK, FRONT, type BodyFigure } from './bodyPaths'
 
 const BACK_DX = 82
 const VB = { x: 11, y: 2, w: BACK_DX + 78, h: 202 }
-const SECONDARY = '#5C7D2A'
+const SECONDARY = colors.accentDeep
 
 function Fig({ figure, dx, primary, secondary, color }: { figure: BodyFigure; dx: number; primary: Set<Muscle>; secondary: Set<Muscle>; color: string }) {
   return (

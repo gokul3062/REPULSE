@@ -55,9 +55,9 @@ export function CameraCapture({ onCapture }: { onCapture: (uri: string) => void 
 }
 
 const styles = StyleSheet.create({
-  frame: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#000', borderWidth: 1, borderColor: colors.border },
+  frame: { width: '100%', aspectRatio: 3 / 4, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.shadow, borderWidth: 1, borderColor: colors.border },
   controls: { position: 'absolute', bottom: space(5), left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' },
   shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.text },
-  flip: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' },
+  flip: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center' },
 })

@@ -44,9 +44,9 @@ export function SetRow({ item, set, index, history, verdict, units, compact, onT
         haptics.tap()
         session.removeSet(item.key, set.key)
       }}
-      style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: set.warmup ? 'rgba(255, 196, 77, 0.16)' : set.done ? colors.accentDim : colors.surface2 }}
+      style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: set.warmup ? colors.warningDim : set.done ? colors.accentDim : colors.surface2 }}
     >
-      <Text variant="captionStrong" style={{ color: set.warmup ? '#FFC44D' : set.done ? colors.accent : colors.muted }}>{set.warmup ? 'W' : workingNo}</Text>
+      <Text variant="captionStrong" style={{ color: set.warmup ? colors.warning : set.done ? colors.accent : colors.muted }}>{set.warmup ? 'W' : workingNo}</Text>
     </Pressable>
   )
 
@@ -176,9 +176,9 @@ function Pill({ label, active, onPress }: { label: string; active: boolean; onPr
         onPress()
       }}
       hitSlop={6}
-      style={{ height: 28, paddingHorizontal: space(2.5), borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: active ? '#FFC44D' : colors.border, backgroundColor: active ? 'rgba(255, 196, 77, 0.16)' : 'transparent' }}
+      style={{ height: 28, paddingHorizontal: space(2.5), borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: active ? colors.warning : colors.border, backgroundColor: active ? colors.warningDim : 'transparent' }}
     >
-      <Text variant="caption" style={{ color: active ? '#FFC44D' : colors.muted }}>{label}</Text>
+      <Text variant="caption" style={{ color: active ? colors.warning : colors.muted }}>{label}</Text>
     </Pressable>
   )
 }

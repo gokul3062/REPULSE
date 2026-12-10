@@ -81,6 +81,7 @@ Implemented = in `supabase/migrations`. Planned tables are added module by modul
 | notifications / notification_preferences | `push_subscriptions` | 🟡 push only – Step 12 |
 | health_connections | `sync_tokens` | 🟡 – Step 8 |
 | audit_logs / reports | — | ⏳ Step 13 |
+| exercise library | `exercises` + library columns (`source_id`, `level`, `category`, `steps[]`, `images[]`, `photo_path`) generated from free-exercise-db by `scripts/gen-exercise-library.mjs`; private `exercise-photos` bucket for custom photos | ✅ `20260118000000_exercise_library.sql`, e2e `scripts/e2e/exercise-library.mjs` |
 | engagement (XP, missions, freezes, nudges) | `mission_claims`, `streak_freezes`, `nudges` + RPCs `my_progression`, `daily_missions`, `streak_status`, `use_streak_freeze`, `current_streak_with_freezes`, `squad_pulse`, `send_nudge`, `unread_nudges`, `dismiss_nudges`, `squad_week_goal`, `recovery_insight` | ✅ `20260108000000_engagement.sql`, e2e `scripts/e2e/engagement.mjs`; XP is derived from activity, never client-written |
 
 Conventions: UUID PKs, FKs with explicit `on delete`, `created_at`/`updated_at` in UTC (`timestamptz`), soft delete via `deleted_at` where content is user-generated, RLS on every table, grants explicit.
@@ -118,14 +119,20 @@ Tokens: `src/theme/index.ts`.
 | surface | `#171D20` | cards |
 | surface2 / surface3 | `#1E2529` / `#283035` | inputs, chips, tracks |
 | border | `#252D32` | restrained 1px borders |
-| accent / accent2 | `#B7F34A` / `#D4FF72` | primary actions, highlights, logo |
+| accent / accent2 | `#8B7BFF` / `#B3A8FF` (electric violet) | primary actions, highlights, logo |
+| accentDim / accentBorder / accentGlow | violet at 14 % / 35 % / 50 % (`accentAlpha(a)`) | tints, hairlines, the one highlighted element |
+| accentSurface / accentText | `#16132B` / `#0B0820` | selected cards / text on accent (5.96 : 1) |
+| warning / fire / ice / bronze·silver·gold·platinum | amber, streak orange, freeze blue, medal tiers | semantic states |
+| gradients.hero | `#241C52` → surface | Home hero card |
 | text / muted / faint | `#FFFFFF` / `#A3ADB2` / `#5E686D` | typography |
-| danger / success | `#FF5555` / `#75D99B` | states |
+| danger / success | `#FF5555` / `#5EE0A0` | states |
+
+Never hard-code a colour in a component — add a token to `src/theme` (the accent was swapped from lime to violet in one file this way).
 
 Type scale: display 34 · title 26 · heading 18 · body 15 · caption 13 · label 11 (uppercase, tracked).
 Spacing: 4-pt scale `space(n)`. Radius: 10 / 14 / 20 / 28 / pill.
 Motion: entrance `FadeInDown` (≤ 400 ms, staggered ≤ 5 items), springs on press, layout transitions on rank changes; confetti/haptics only on achievements. Reduced-motion support is planned for Step 15.
-Brand: `assets/brand/logo.svg` (blueprint-grid lightning bolt). Light theme: tokens are structured for it; implementation is planned for Step 2.
+Brand: `assets/brand/logo.svg` (blueprint-grid violet lightning bolt). Light theme: tokens are structured for it; implementation is planned for Step 2.
 
 ## 6. Module plan (§17) and status
 

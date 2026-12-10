@@ -16,7 +16,7 @@ export function RecoveryCard({ day }: { day: string }) {
   const plural = group === 'legs' || group === 'arms' || group === 'shoulders'
 
   return (
-    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: space(3.5) }}>
+    <Animated.View entering={FadeInDown.duration(380)} exiting={FadeOut} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: 'transparent', padding: space(3.5) }}>
       <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.accentDim, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name="body" size={18} color={colors.accent} />
       </View>

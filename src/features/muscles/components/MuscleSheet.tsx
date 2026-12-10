@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
+import { router } from 'expo-router'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Skeleton, Text } from '@/components/ui'
@@ -25,7 +26,7 @@ export function MuscleSheet({ muscle, stat, days, onClose }: { muscle: Muscle | 
   return (
     <Modal visible={!!muscle} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)' }]} />
+        <Pressable accessibilityLabel="Close" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} />
         <View
           style={{
             width: '100%',
@@ -72,7 +73,7 @@ export function MuscleSheet({ muscle, stat, days, onClose }: { muscle: Muscle | 
                     key={e.id}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}
                   >
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: e.isPrimary ? colors.accent : '#5C7D2A' }} />
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: e.isPrimary ? colors.accent : colors.accentDeep }} />
                     <View style={{ flex: 1 }}>
                       <Text variant="bodyStrong" numberOfLines={1}>{e.name}</Text>
                       <Text variant="caption" tone="muted" numberOfLines={1}>
@@ -85,6 +86,17 @@ export function MuscleSheet({ muscle, stat, days, onClose }: { muscle: Muscle | 
                   </View>
                 ))}
                 {!isLoading && !data?.length && <Text tone="muted">No exercises in the library train this muscle yet.</Text>}
+                <Pressable
+                  onPress={() => {
+                    onClose()
+                    router.push({ pathname: '/exercises', params: { muscle } })
+                  }}
+                  accessibilityRole="button"
+                  hitSlop={6}
+                  style={{ alignSelf: 'center', paddingVertical: space(2) }}
+                >
+                  <Text variant="captionStrong" tone="accent">Browse all {MUSCLE_LABELS[muscle].toLowerCase()} exercises</Text>
+                </Pressable>
               </View>
             </ScrollView>
           )}
