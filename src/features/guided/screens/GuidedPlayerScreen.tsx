@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useReducer } from 'react'
@@ -73,6 +74,7 @@ function reducer(s: PlayerState, a: Action): PlayerState {
 
 /** /workout/guided/[routine] – a built-in routine id, or "timer" with ?mode=tabata|hiit|emom|amrap|custom&work&rest&rounds&minutes. */
 export function GuidedPlayerScreen() {
+  useKeepAwake()
   const p = useLocalSearchParams<{ routine: string; mode?: string; work?: string; rest?: string; rounds?: string; minutes?: string }>()
   const num = (v?: string) => (v ? Number(v) : undefined)
   const routine = ROUTINES.find((r) => r.id === p.routine)

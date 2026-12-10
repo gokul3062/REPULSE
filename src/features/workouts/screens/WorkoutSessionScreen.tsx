@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake'
 import { Ionicons } from '@expo/vector-icons'
 import { Redirect, router } from 'expo-router'
 import { useState } from 'react'
@@ -16,6 +17,7 @@ import { useUnits } from '../units'
 
 /** Live logging screen (Hevy-style): running clock, exercises with sets, rest timer, running totals. */
 export function WorkoutSessionScreen() {
+  useKeepAwake()
   const s = useWorkoutSession()
   if (!s) return <Redirect href="/workout" />
   return <Live s={s} />
