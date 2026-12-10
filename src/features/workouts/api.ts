@@ -2,7 +2,7 @@ import { localDate } from '@/lib/dates'
 import { compressPhoto, uriToArrayBuffer } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import type { WorkoutSession } from './session/store'
-import type { Checkin, Exercise, NewCheckin } from './types'
+import type { Checkin, Exercise, FeedCursor, FeedPage, NewCheckin, ReactionCount, WorkoutDetail } from './types'
 
 const BUCKET = 'checkin-photos'
 
@@ -76,23 +76,20 @@ export async function createCheckin(userId: string, input: NewCheckin) {
   }
 }
 
-/** Latest check-ins from me + squadmates (RLS filters). Photos come back as 1-hour signed URLs. */
-export async function listFeed(limit = 30): Promise<Checkin[]> {
-  const { data, error } = await supabase
-    .from('workout_checkins')
-    .select('*, profiles(display_name, avatar_url)')
-    .order('created_at', { ascending: false })
-    .limit(limit)
-  if (error) throw error
+export const FEED_PAGE_SIZE = 15
 
-  const rows = data as any[]
+/** Signs photo paths in one request (1-hour URLs). */
+async function signPhotos(paths: string[]): Promise<Map<string, string>> {
   const urlByPath = new Map<string, string>()
-  if (rows.length) {
-    const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrls(rows.map((r) => r.photo_path), 60 * 60)
+  if (paths.length) {
+    const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 60 * 60)
     signed?.forEach((s) => s.path && s.signedUrl && urlByPath.set(s.path, s.signedUrl))
   }
+  return urlByPath
+}
 
-  return rows.map((r) => ({
+function toCheckin(r: any, urlByPath: Map<string, string>): Checkin {
+  return {
     id: r.id,
     user_id: r.user_id,
     photo_path: r.photo_path,
@@ -101,16 +98,79 @@ export async function listFeed(limit = 30): Promise<Checkin[]> {
     gym_name: r.gym_name,
     duration_min: r.duration_min,
     calories_kcal: r.calories_kcal,
-    distance_km: r.distance_km,
+    distance_km: r.distance_km == null ? null : Number(r.distance_km),
     total_volume_kg: Number(r.total_volume_kg ?? 0),
     total_sets: r.total_sets ?? 0,
     is_sample: !!r.is_sample,
     local_date: r.local_date,
     created_at: r.created_at,
-    display_name: r.profiles?.display_name ?? 'Member',
-    avatar_url: r.profiles?.avatar_url ?? null,
+    display_name: r.display_name ?? r.profiles?.display_name ?? 'Member',
+    avatar_url: r.avatar_url ?? r.profiles?.avatar_url ?? null,
     photo_url: urlByPath.get(r.photo_path) ?? null,
+  }
+}
+
+/**
+ * One page of check-ins from me + squadmates (RLS filters), newest first, with reaction counts, my reactions
+ * and comment counts. Cursor = (created_at, id) of the previous page's last item. `squadId` narrows to one squad.
+ */
+export async function listFeed({ cursor, squadId }: { cursor?: FeedCursor | null; squadId?: string } = {}): Promise<FeedPage> {
+  const { data, error } = await supabase.rpc('feed_page', {
+    p_before: cursor?.created_at ?? null,
+    p_before_id: cursor?.id ?? null,
+    p_limit: FEED_PAGE_SIZE,
+    p_squad: squadId ?? null,
+  })
+  if (error) throw error
+
+  const rows = (data ?? []) as any[]
+  const urlByPath = await signPhotos(rows.map((r) => r.photo_path))
+  const items = rows.map((r) => ({
+    ...toCheckin(r, urlByPath),
+    reactions: ((r.reactions ?? []) as ReactionCount[]).map((x) => ({ emoji: x.emoji, count: Number(x.count) })),
+    my_reactions: (r.my_reactions ?? []) as string[],
+    comment_count: Number(r.comment_count ?? 0),
   }))
+  const last = rows[rows.length - 1]
+  return { items, next: rows.length === FEED_PAGE_SIZE && last ? { created_at: last.created_at, id: last.id } : null }
+}
+
+/** Full workout for the detail screen: check-in + exercises (with names) + sets. Null if missing / not visible. */
+export async function getWorkout(id: string): Promise<WorkoutDetail | null> {
+  const { data, error } = await supabase
+    .from('workout_checkins')
+    .select(
+      '*, profiles!workout_checkins_user_id_fkey(display_name, avatar_url), workout_exercises(id, position, notes, exercise_name, workout_sets(set_number, reps, weight_kg, duration_sec, distance_km))',
+    )
+    .eq('id', id)
+    .is('deleted_at', null)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const r = data as any
+  const urlByPath = await signPhotos([r.photo_path])
+  return {
+    ...toCheckin(r, urlByPath),
+    started_at: r.started_at,
+    ended_at: r.ended_at,
+    exercises: ((r.workout_exercises ?? []) as any[])
+      .sort((a, b) => a.position - b.position)
+      .map((e) => ({
+        id: e.id,
+        position: e.position,
+        name: e.exercise_name ?? 'Exercise',
+        notes: e.notes,
+        sets: ((e.workout_sets ?? []) as any[])
+          .sort((a, b) => a.set_number - b.set_number)
+          .map((s) => ({
+            set_number: s.set_number,
+            reps: s.reps,
+            weight_kg: s.weight_kg == null ? null : Number(s.weight_kg),
+            duration_sec: s.duration_sec,
+            distance_km: s.distance_km == null ? null : Number(s.distance_km),
+          })),
+      })),
+  }
 }
 
 export async function getStreak(userId: string): Promise<number> {

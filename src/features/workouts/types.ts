@@ -48,6 +48,48 @@ export interface Checkin {
   display_name: string
   avatar_url: string | null
   photo_url: string | null
+  /** Social counts (present on feed items; optional so other callers can build a Checkin without them). */
+  reactions?: ReactionCount[]
+  my_reactions?: string[]
+  comment_count?: number
+}
+
+export interface ReactionCount {
+  emoji: string
+  count: number
+}
+
+/** Feed pagination cursor: (created_at, id) of the last item on the previous page. */
+export interface FeedCursor {
+  created_at: string
+  id: string
+}
+
+export interface FeedPage {
+  items: Checkin[]
+  next: FeedCursor | null
+}
+
+export interface WorkoutSet {
+  set_number: number
+  reps: number | null
+  weight_kg: number | null
+  duration_sec: number | null
+  distance_km: number | null
+}
+
+export interface WorkoutExerciseLog {
+  id: string
+  position: number
+  name: string
+  notes: string | null
+  sets: WorkoutSet[]
+}
+
+export interface WorkoutDetail extends Checkin {
+  started_at: string | null
+  ended_at: string | null
+  exercises: WorkoutExerciseLog[]
 }
 
 /** Quick photo-only check-in (no session). */
