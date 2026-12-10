@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
-import { colors, radius, space } from '@/theme'
+import { colors, fonts, radius, space } from '@/theme'
 import { Text } from './Text'
 
 export function Input({ label, style, ...rest }: TextInputProps & { label?: string }) {
@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space(4),
     color: colors.text,
     fontSize: 16,
+    fontFamily: fonts.medium,
   },
   focused: { borderColor: colors.accent },
 })

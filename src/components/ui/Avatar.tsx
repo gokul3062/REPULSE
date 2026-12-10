@@ -1,6 +1,6 @@
 import { Image } from 'expo-image'
 import { View } from 'react-native'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 import { Text } from './Text'
 
 export function Avatar({ name, url, size = 40 }: { name: string; url?: string | null; size?: number }) {
@@ -16,7 +16,7 @@ export function Avatar({ name, url, size = 40 }: { name: string; url?: string | 
         justifyContent: 'center',
       }}
     >
-      <Text tone="accent" style={{ fontSize: size * 0.42, fontWeight: '800' }}>{name.slice(0, 1).toUpperCase()}</Text>
+      <Text tone="accent" style={{ fontFamily: fonts.display, fontSize: size * 0.5, lineHeight: size * 0.56 }}>{name.slice(0, 1).toUpperCase()}</Text>
     </View>
   )
 }

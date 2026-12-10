@@ -20,7 +20,7 @@ function Stat({ icon, value }: { icon: keyof typeof Ionicons.glyphMap; value: st
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name={icon} size={14} color={colors.accent} />
-      <Text variant="caption" style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Text variant="captionStrong" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
     </View>
   )
 }
@@ -45,7 +45,7 @@ export function CheckinCard({ checkin }: { checkin: Checkin }) {
         )}
         {checkin.category && (
           <View style={{ backgroundColor: colors.accentDim, borderRadius: radius.pill, paddingHorizontal: space(2.5), paddingVertical: space(1) }}>
-            <Text variant="caption" tone="accent" style={{ fontWeight: '700' }}>{checkin.category}</Text>
+            <Text variant="captionStrong" tone="accent">{checkin.category}</Text>
           </View>
         )}
         {mine && (

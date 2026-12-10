@@ -21,7 +21,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
         backgroundColor: selected ? colors.accent : colors.surface,
       }}
     >
-      <Text variant="caption" tone={selected ? 'onAccent' : 'default'} style={{ fontWeight: '700' }}>{label}</Text>
+      <Text variant="captionStrong" tone={selected ? 'onAccent' : 'default'}>{label}</Text>
     </Pressable>
   )
 }

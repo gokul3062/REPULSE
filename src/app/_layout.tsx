@@ -4,8 +4,10 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { AppProviders } from '@/providers/AppProviders'
+import { useAppFonts } from '@/providers/fonts'
 import { hydrateSession } from '@/features/workouts/session/store'
 import { registerServiceWorker } from '@/providers/registerServiceWorker'
+import { injectWebStyles } from '@/providers/webStyles'
 import { colors } from '@/theme'
 
 SplashScreen.preventAutoHideAsync()
@@ -17,12 +19,14 @@ const navTheme = {
 
 function RootNavigator() {
   const { session, loading } = useAuth()
+  const fontsReady = useAppFonts()
+  const ready = !loading && fontsReady
 
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync()
-  }, [loading])
+    if (ready) SplashScreen.hideAsync()
+  }, [ready])
 
-  if (loading) return null
+  if (!ready) return null
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
@@ -45,6 +49,7 @@ function RootNavigator() {
 
 export default function RootLayout() {
   useEffect(registerServiceWorker, [])
+  useEffect(injectWebStyles, [])
   useEffect(() => {
     hydrateSession() // restore an in-progress workout after reload / app restart
   }, [])

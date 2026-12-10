@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Spinner } from '@/components/ui'
 import { useProfile } from '@/features/profile/hooks'
 import { pendingInvite } from '@/lib/pendingInvite'
-import { colors } from '@/theme'
+import { colors, fonts } from '@/theme'
 
 type IconName = keyof typeof Ionicons.glyphMap
 
@@ -43,7 +43,7 @@ export default function TabsLayout() {
         tabBarStyle: sidebar
           ? { backgroundColor: colors.bgElevated, borderRightColor: colors.border, width: 220, paddingTop: 24 }
           : { backgroundColor: colors.bgElevated, borderTopColor: colors.border, height: 60 + insets.bottom, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 6) },
-        tabBarLabelStyle: { fontSize: sidebar ? 14 : 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: sidebar ? 14 : 11, fontFamily: fonts.semibold },
         tabBarItemStyle: sidebar ? { justifyContent: 'flex-start', paddingHorizontal: 12 } : undefined,
         sceneStyle: { backgroundColor: colors.bg },
       }}

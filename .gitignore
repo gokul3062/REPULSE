@@ -33,3 +33,6 @@ npm-debug.*
 .vercel
 supabase/.temp
 supabase/.branches
+
+# local test accounts (never commit)
+.test-accounts.local.json

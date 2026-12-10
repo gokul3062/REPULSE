@@ -17,7 +17,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             }}
             style={[styles.item, active && styles.active]}
           >
-            <Text variant="caption" tone={active ? 'onAccent' : 'muted'} style={{ fontWeight: '700' }}>{o.label}</Text>
+            <Text variant="captionStrong" tone={active ? 'onAccent' : 'muted'}>{o.label}</Text>
           </Pressable>
         )
       })}

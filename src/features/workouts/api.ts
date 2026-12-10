@@ -147,6 +147,6 @@ export async function createCustomExercise(userId: string, name: string, muscleG
 }
 
 export async function deleteWorkout(id: string) {
-  const { error } = await supabase.from('workout_checkins').update({ deleted_at: new Date().toISOString() }).eq('id', id)
+  const { error } = await supabase.rpc('delete_workout', { p_id: id })
   if (error) throw error
 }

@@ -44,7 +44,7 @@ export function StepSchedule({ draft, set, toggle }: DraftApi) {
                 }}
                 style={{ flex: 1, paddingVertical: space(2.5), borderRadius: radius.sm, alignItems: 'center', backgroundColor: rest ? colors.surface3 : colors.surface, borderWidth: 1.5, borderColor: rest ? colors.muted : colors.border }}
               >
-                <Text variant="caption" tone={rest ? 'default' : 'muted'} style={{ fontWeight: '700' }}>{d}</Text>
+                <Text variant="captionStrong" tone={rest ? 'default' : 'muted'}>{d}</Text>
               </Pressable>
             )
           })}

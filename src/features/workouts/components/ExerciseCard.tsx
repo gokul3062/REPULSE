@@ -3,7 +3,7 @@ import { Pressable, TextInput, View } from 'react-native'
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { Card, Text } from '@/components/ui'
 import { haptics } from '@/lib/haptics'
-import { colors, radius, space } from '@/theme'
+import { colors, fonts, radius, space } from '@/theme'
 import { session, type SessionExercise } from '../session/store'
 
 const REST_SECONDS = 90
@@ -17,7 +17,7 @@ function Cell({ value, onChange, placeholder, done }: { value: string; onChange:
       placeholderTextColor={colors.faint}
       keyboardType="decimal-pad"
       maxLength={6}
-      style={{ flex: 1, minWidth: 0, height: 40, borderRadius: radius.sm, textAlign: 'center', color: done ? colors.accentText : colors.text, backgroundColor: done ? 'transparent' : colors.surface2, fontSize: 16, fontWeight: '600' }}
+      style={{ flex: 1, minWidth: 0, height: 40, borderRadius: radius.sm, textAlign: 'center', color: done ? colors.accentText : colors.text, backgroundColor: done ? 'transparent' : colors.surface2, fontSize: 16, fontFamily: fonts.semibold }}
     />
   )
 }
@@ -65,7 +65,7 @@ export function ExerciseCard({ item, weightUnit, distanceUnit }: { item: Session
           </Animated.View>
         ))}
         <Pressable onPress={() => session.addSet(item.key)} style={{ paddingVertical: space(2.5), borderRadius: radius.sm, alignItems: 'center', backgroundColor: colors.surface2 }}>
-          <Text variant="caption" style={{ fontWeight: '700' }}>+ Add set</Text>
+          <Text variant="captionStrong">+ Add set</Text>
         </Pressable>
       </Card>
     </Animated.View>
