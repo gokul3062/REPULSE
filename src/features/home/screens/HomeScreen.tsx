@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Screen } from '@/components/layout/Screen'
-import { Lottie } from '@/components/motion/Lottie'
-import { Card, EmptyState, PostSkeleton, Text } from '@/components/ui'
+import { Text } from '@/components/ui'
 import {
   useDailyMissions,
   useEngagementSync,
@@ -28,11 +26,12 @@ import { StatsRow } from '@/features/home/components/StatsRow'
 import { StreakBanner } from '@/features/home/components/StreakBanner'
 import { StreaksSheet } from '@/features/home/components/StreaksSheet'
 import { TodayHero } from '@/features/home/components/TodayHero'
+import { QuickLinks, TodayPlanCard } from '@/features/home/components/TodayPlanCard'
 import { useDayFlag } from '@/features/home/hooks'
 import { useProfile } from '@/features/profile/hooks'
 import { StepsCard } from '@/features/steps/components/StepsCard'
-import { CheckinCard } from '@/features/workouts/components/CheckinCard'
-import { useCheckedInToday, useFeed, useMyWeek } from '@/features/workouts/hooks'
+import { FeedList } from '@/features/workouts/components/FeedList'
+import { useCheckedInToday, useMyWeek } from '@/features/workouts/hooks'
 import { celebrate, STREAK_MILESTONES } from '@/lib/celebrate'
 import { localDate } from '@/lib/dates'
 import { space } from '@/theme'
@@ -47,7 +46,6 @@ export function HomeScreen() {
   const { data: profile } = useProfile()
   const { data: checkedIn = false } = useCheckedInToday()
   const { data: week } = useMyWeek()
-  const { data: feed, isLoading } = useFeed()
   const { data: progression } = useProgression()
   const { data: streak = 0 } = useStreakWithFreezes()
   const { data: streakStatus } = useStreakStatus()
@@ -103,6 +101,10 @@ export function HomeScreen() {
       />
 
       <Reveal index={1}>
+        <TodayPlanCard trainedToday={trainedToday} />
+      </Reveal>
+
+      <Reveal index={1}>
         <MissionsCard missions={missions} loading={missionsLoading} day={today} squadId={squad?.id} />
       </Reveal>
 
@@ -124,27 +126,15 @@ export function HomeScreen() {
         <StepsCard />
       </Reveal>
 
+      <Reveal index={5}>
+        <QuickLinks />
+      </Reveal>
+
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
         <Text variant="heading">Squad activity</Text>
         <Text variant="caption" tone="muted">Live</Text>
       </View>
-      {isLoading && (
-        <View style={{ gap: space(3) }}>
-          <PostSkeleton />
-          <PostSkeleton />
-        </View>
-      )}
-      {feed?.length === 0 && (
-        <Card style={{ borderStyle: 'dashed' }}>
-          <Lottie name="empty" width={220} height={96} style={{ alignSelf: 'center', marginTop: space(4) }} />
-          <EmptyState title="Quiet in here" hint="Nobody has posted yet today. Be the one who starts it." />
-        </Card>
-      )}
-      {feed?.map((c, i) => (
-        <Animated.View key={c.id} entering={FadeInDown.delay(Math.min(i, 5) * 60)}>
-          <CheckinCard checkin={c} />
-        </Animated.View>
-      ))}
+      <FeedList emptyHint="Nobody has posted yet today. Be the one who starts it." />
       <View style={{ height: space(2) }} />
 
       <LevelSheet visible={levelOpen} onClose={() => setLevelOpen(false)} progression={progression} />
