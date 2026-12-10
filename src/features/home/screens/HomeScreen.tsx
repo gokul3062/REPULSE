@@ -101,7 +101,7 @@ export function HomeScreen() {
       />
 
       <Reveal index={1}>
-        <TodayPlanCard trainedToday={trainedToday} />
+        <TodayPlanCard trainedToday={trainedToday} restToday={!!streakStatus?.rest_today} />
       </Reveal>
 
       <Reveal index={1}>

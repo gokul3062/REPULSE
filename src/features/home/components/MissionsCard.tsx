@@ -35,7 +35,7 @@ function MissionChip({ m, onPress }: { m: Mission; onPress?: () => void }) {
         paddingHorizontal: narrow ? space(0.5) : space(1.5),
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: m.done ? 'rgba(183,243,74,0.45)' : colors.border,
+        borderColor: m.done ? 'rgba(163, 214, 79,0.45)' : colors.border,
         backgroundColor: m.done ? colors.accentDim : colors.surface2,
       }}
     >

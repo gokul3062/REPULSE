@@ -92,9 +92,9 @@ export const MUSCLE_IDLE = '#2A2F36'
 
 /** Stops (0–1) for each mode. Balance & last trained: grey → lime. Recovery: red → amber → lime. */
 export const RAMPS: Record<MuscleMode, { stops: number[]; colors: string[] }> = {
-  balance: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#B7F34A'] },
-  last: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#B7F34A'] },
-  recovery: { stops: [0, 0.5, 1], colors: ['#FF5555', '#F5B83D', '#B7F34A'] },
+  balance: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#A3D64F'] },
+  last: { stops: [0, 0.02, 0.5, 1], colors: [MUSCLE_IDLE, '#3C4A2C', '#7FAE38', '#A3D64F'] },
+  recovery: { stops: [0, 0.5, 1], colors: ['#FF5555', '#F5B83D', '#A3D64F'] },
 }
 
 function hexToRgb(hex: string) {

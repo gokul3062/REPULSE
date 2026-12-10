@@ -116,5 +116,5 @@ export const WEEK_MEDALS = [
   { weeks: 12, name: 'Silver', color: '#C9D1D6' },
   { weeks: 26, name: 'Gold', color: '#F5C84B' },
   { weeks: 52, name: 'Platinum', color: '#9EE6E0' },
-  { weeks: 104, name: 'Diamond', color: '#B7F34A' },
+  { weeks: 104, name: 'Diamond', color: '#A3D64F' },
 ] as const

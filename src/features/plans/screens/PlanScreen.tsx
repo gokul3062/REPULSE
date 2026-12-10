@@ -78,7 +78,7 @@ function FixedWeek({ plan, byId }: { plan: Plan; byId: Map<string, WorkoutTempla
           <Animated.View key={name} entering={FadeInDown.delay(weekday * 30).springify()}>
             <Pressable
               onPress={() => setEditing(weekday)}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: isToday ? 'rgba(183, 243, 74, 0.45)' : colors.border, backgroundColor: pressed ? colors.surface2 : isToday ? '#141A0F' : colors.surface })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: isToday ? 'rgba(163, 214, 79, 0.45)' : colors.border, backgroundColor: pressed ? colors.surface2 : isToday ? '#141A0F' : colors.surface })}
             >
               <View style={{ width: 44, alignItems: 'center' }}>
                 <Text variant="label" tone={isToday ? 'accent' : 'muted'}>{name.slice(0, 3)}</Text>
@@ -153,7 +153,7 @@ function Rotation({ plan, byId }: { plan: Plan; byId: Map<string, WorkoutTemplat
           <Animated.View key={`${id}-${i}`} layout={LinearTransition}>
             <Pressable
               onPress={() => (t ? router.push(`/workout/templates/${t.id}`) : undefined)}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: isNext ? 'rgba(183, 243, 74, 0.45)' : colors.border, backgroundColor: pressed ? colors.surface2 : isNext ? '#141A0F' : colors.surface })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.lg, borderWidth: 1, borderColor: isNext ? 'rgba(163, 214, 79, 0.45)' : colors.border, backgroundColor: pressed ? colors.surface2 : isNext ? '#141A0F' : colors.surface })}
             >
               <Text variant="number" tone={isNext ? 'accent' : 'faint'} style={{ width: 28, textAlign: 'center' }}>{String.fromCharCode(65 + (i % 26))}</Text>
               <View style={{ flex: 1 }}>

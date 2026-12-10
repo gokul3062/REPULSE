@@ -7,5 +7,5 @@ export function Card({ style, accent, ...rest }: ViewProps & { accent?: boolean 
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space(4) },
-  accent: { borderColor: 'rgba(183, 243, 74, 0.35)', backgroundColor: '#141A0F' },
+  accent: { borderColor: 'rgba(163, 214, 79, 0.35)', backgroundColor: '#141A0F' },
 })

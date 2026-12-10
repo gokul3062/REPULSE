@@ -49,7 +49,7 @@ function StepsHistory({ today }: { today: string }) {
             goal={goal}
             goalLabel={`Goal ${compact(goal)}`}
             highlightKey={today}
-            colorFor={(d) => (d.value >= goal ? colors.accent : 'rgba(183, 243, 74, 0.38)')}
+            colorFor={(d) => (d.value >= goal ? colors.accent : 'rgba(163, 214, 79, 0.38)')}
             formatValue={compact}
             formatTooltip={(d) => `${fmtDay(d.key)} · ${d.value ? `${d.value.toLocaleString()} steps` : 'no steps logged'}`}
           />

@@ -6,8 +6,8 @@
 const CSS = `
 div[dir="auto"], span { text-wrap: pretty; }
 html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; background: #090B0D; }
-input, textarea { caret-color: #B7F34A; }
-::selection { background: rgba(183, 243, 74, 0.35); }
+input, textarea { caret-color: #A3D64F; }
+::selection { background: rgba(163, 214, 79, 0.35); }
 `
 
 export function injectWebStyles() {

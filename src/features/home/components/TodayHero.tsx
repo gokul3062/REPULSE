@@ -17,7 +17,7 @@ export function TodayHero({ checkedIn, weekDays, goal, restDays, todayXp = 0, re
   const pct = goal ? Math.min(1, done / goal) : 0
 
   return (
-    <Animated.View entering={FadeInDown.duration(450)} style={{ borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(183,243,74,0.22)' }}>
+    <Animated.View entering={FadeInDown.duration(450)} style={{ borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(163, 214, 79,0.22)' }}>
       <LinearGradient colors={['#1A2410', colors.surface]} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={{ padding: space(5), gap: space(5) }}>
         <Glow opacity={0.14} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>

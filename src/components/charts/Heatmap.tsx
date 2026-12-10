@@ -5,7 +5,7 @@ import { haptics } from '@/lib/haptics'
 import { colors, radius, space } from '@/theme'
 
 /** Five shades: empty → full accent. */
-export const HEAT_COLORS = [colors.surface2, 'rgba(183, 243, 74, 0.28)', 'rgba(183, 243, 74, 0.5)', 'rgba(183, 243, 74, 0.75)', colors.accent] as const
+export const HEAT_COLORS = [colors.surface2, 'rgba(163, 214, 79, 0.28)', 'rgba(163, 214, 79, 0.5)', 'rgba(163, 214, 79, 0.75)', colors.accent] as const
 
 /** Default thresholds (minutes): 1–19, 20–39, 40–59, 60+. */
 export const DEFAULT_LEVELS = [1, 20, 40, 60] as const

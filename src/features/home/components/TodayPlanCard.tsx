@@ -11,18 +11,19 @@ function tap() {
 }
 
 /** "Today: Pull Day · 5 exercises [Start]" from the weekly plan, or a nudge to build one. */
-export function TodayPlanCard({ trainedToday }: { trainedToday: boolean }) {
+export function TodayPlanCard({ trainedToday, restToday = false }: { trainedToday: boolean; restToday?: boolean }) {
   const today = useTodayPlan()
   const { start, pending } = useStartTemplate()
 
   if (today.isLoading) return <Skeleton height={84} r={radius.lg} />
 
   const t = today.template
-  const icon: keyof typeof Ionicons.glyphMap = t ? 'barbell' : today.isRest ? 'moon' : 'calendar-outline'
-  const title = t ? t.name : today.isRest ? 'Rest day' : 'No plan for today'
+  const isRest = today.isRest || (!t && restToday)
+  const icon: keyof typeof Ionicons.glyphMap = t ? 'barbell' : isRest ? 'moon' : 'calendar-outline'
+  const title = t ? t.name : isRest ? 'Rest day' : 'No plan for today'
   const sub = t
     ? `${t.exercises.length} exercises${t.est_minutes ? ` · ~${t.est_minutes} min` : ''}`
-    : today.isRest
+    : isRest
       ? 'Recover well. Steps still count.'
       : 'Build your week in two taps.'
 
@@ -56,7 +57,7 @@ export function TodayPlanCard({ trainedToday }: { trainedToday: boolean }) {
       {t && !trainedToday ? (
         <Button size="sm" title="Start" loading={pending === t.id} onPress={() => start(t)} />
       ) : (
-        <Button size="sm" variant="secondary" title={t ? 'Plan' : 'Set up'} onPress={() => router.push('/workout/plan')} />
+        <Button size="sm" variant="secondary" title={t || isRest ? 'Plan' : 'Set up'} onPress={() => router.push('/workout/plan')} />
       )}
     </Card>
   )
