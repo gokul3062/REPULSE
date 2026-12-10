@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
-import { createCheckin, createCustomExercise, deleteWorkout, getStreak, hasCheckedInToday, listExercises, listFeed, logWorkout } from './api'
+import { weekRange } from '@/lib/dates'
+import { createCheckin, createCustomExercise, deleteWorkout, getStreak, getWeekSummary, hasCheckedInToday, listExercises, listFeed, logWorkout } from './api'
 import type { Exercise, NewCheckin } from './types'
 
 export const workoutKeys = {
@@ -36,10 +37,16 @@ export function useCheckedInToday() {
   return useQuery({ queryKey: workoutKeys.today(user?.id), queryFn: () => hasCheckedInToday(user!.id), enabled: !!user })
 }
 
+export function useMyWeek() {
+  const { user } = useAuth()
+  const { from, to } = weekRange()
+  return useQuery({ queryKey: ['week', user?.id, from], queryFn: () => getWeekSummary(user!.id, from, to), enabled: !!user })
+}
+
 function useInvalidateWorkoutData() {
   const qc = useQueryClient()
   return () => {
-    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['squads'], ['leaderboard']]) qc.invalidateQueries({ queryKey: key })
+    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['week'], ['squads'], ['leaderboard']]) qc.invalidateQueries({ queryKey: key })
   }
 }
 
@@ -76,6 +83,7 @@ export function useCreateCheckin() {
       qc.invalidateQueries({ queryKey: ['checked-in-today'] })
       qc.invalidateQueries({ queryKey: ['squads'] })
       qc.invalidateQueries({ queryKey: ['leaderboard'] })
+      qc.invalidateQueries({ queryKey: ['week'] })
     },
   })
 }

@@ -26,23 +26,23 @@ export function Leaderboard({ squadId }: { squadId: string }) {
       {!isLoading && ranked.length === 0 && <EmptyState title="Nothing to rank yet" />}
 
       {podium.length > 0 && (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space(2) }}>
+        <Animated.View entering={FadeInDown.duration(350)} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space(2), paddingTop: space(2) }}>
           {[podium[1], podium[0], podium[2]].map((r, idx) => {
             if (!r) return <View key={idx} style={{ flex: 1 }} />
             const place = idx === 1 ? 1 : idx === 0 ? 2 : 3
             return (
-              <Animated.View key={r.user_id} entering={FadeInDown.delay(place * 80)} style={{ flex: 1, alignItems: 'center', gap: space(1.5) }}>
+              <View key={r.user_id} style={{ flex: 1, alignItems: 'center', gap: space(1.5) }}>
                 {place === 1 && <Ionicons name="trophy" size={20} color={colors.accent} />}
                 <Avatar name={r.display_name} url={r.avatar_url} size={place === 1 ? 60 : 48} />
                 <Text variant="caption" numberOfLines={1}>{r.display_name}</Text>
                 <View style={{ width: '100%', height: place === 1 ? 92 : place === 2 ? 70 : 56, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, backgroundColor: place === 1 ? colors.accent : colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text variant="heading" tone={place === 1 ? 'onAccent' : 'default'}>{place}</Text>
-                  <Text variant="caption" tone={place === 1 ? 'onAccent' : 'muted'}>{value(r, metric).toLocaleString()}</Text>
+                  <Text variant="number" tone={place === 1 ? 'onAccent' : 'default'}>{place}</Text>
+                  <Text variant="captionStrong" tone={place === 1 ? 'onAccent' : 'muted'}>{value(r, metric).toLocaleString()}</Text>
                 </View>
-              </Animated.View>
+              </View>
             )
           })}
-        </View>
+        </Animated.View>
       )}
 
       {ranked.length > 3 && (

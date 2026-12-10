@@ -150,3 +150,29 @@ export async function deleteWorkout(id: string) {
   const { error } = await supabase.rpc('delete_workout', { p_id: id })
   if (error) throw error
 }
+
+export interface WeekSummary {
+  days: string[] // local dates with at least one workout
+  workouts: number
+  minutes: number
+  calories: number
+}
+
+/** My workouts in a date range (Mon–Sun by default) for the home hero + week strip. */
+export async function getWeekSummary(userId: string, from: string, to: string): Promise<WeekSummary> {
+  const { data, error } = await supabase
+    .from('workout_checkins')
+    .select('local_date, duration_min, calories_kcal')
+    .eq('user_id', userId)
+    .is('deleted_at', null)
+    .gte('local_date', from)
+    .lte('local_date', to)
+  if (error) throw error
+  const rows = data ?? []
+  return {
+    days: [...new Set(rows.map((r) => r.local_date as string))],
+    workouts: rows.length,
+    minutes: rows.reduce((a, r) => a + (r.duration_min ?? 0), 0),
+    calories: rows.reduce((a, r) => a + (r.calories_kcal ?? 0), 0),
+  }
+}

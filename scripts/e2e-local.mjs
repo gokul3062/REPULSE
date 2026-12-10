@@ -183,6 +183,10 @@ check('leaderboard excludes deleted workouts', Number(lb2?.workouts) === 0, JSON
 const q = await logWorkout(sarah, members.Sarah.user.id, { category: 'Running', distance_km: 5.2 })
 check('quick check-in (no sets) succeeds', !q.error, q.error?.message)
 
+// ---------- Squad screen queries (as the app runs them) ----------
+const ml = await sarah.from('squad_members').select('user_id, role, joined_at, profiles!squad_members_user_id_fkey(display_name, avatar_url)').eq('squad_id', squadId)
+check('member list query returns all 7 members with names', !ml.error && ml.data.length === 7 && ml.data.every((m) => m.profiles?.display_name), ml.error?.message)
+
 // ---------- Chat ----------
 const msg = await rahul.from('messages').insert({ squad_id: squadId, user_id: rahulU.id, body: 'Leg day tomorrow 6am?' }).select().single()
 check('member posts chat message', !msg.error, msg.error?.message)

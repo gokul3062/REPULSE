@@ -10,7 +10,7 @@ export function StatTile({ icon, value, label, accent }: { icon?: ReactNode; val
     <Card accent={accent} style={{ flex: 1, gap: space(2) }}>
       {icon}
       <View>
-        <Text variant="title" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
+        <Text variant="number" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
         <Text variant="caption" tone="muted">{label}</Text>
       </View>
     </Card>

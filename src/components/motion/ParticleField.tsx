@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated'
 import { colors } from '@/theme'
+import { Glow } from './Glow'
 
 /**
  * Ambient floating-particle background (inspired by particle simulators, but cheap and cross-platform:
@@ -32,7 +33,7 @@ export function ParticleField({ count = 28 }: { count?: number }) {
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={styles.glow} />
+      <Glow opacity={0.16} />
       {particles.map(({ key, ...p }) => (
         <Particle key={key} {...p} />
       ))}
@@ -53,16 +54,3 @@ function Particle({ x, y, size, drift, duration, delay, opacity }: { x: number; 
 
   return <Animated.View style={[{ position: 'absolute', left: x, top: y, width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accent }, style]} />
 }
-
-const styles = StyleSheet.create({
-  glow: {
-    position: 'absolute',
-    top: '-20%',
-    alignSelf: 'center',
-    width: 520,
-    height: 520,
-    borderRadius: 260,
-    backgroundColor: colors.accent,
-    opacity: 0.06,
-  },
-})

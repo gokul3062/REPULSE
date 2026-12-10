@@ -1,23 +1,33 @@
-import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useEffect } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Screen } from '@/components/layout/Screen'
-import { Avatar, Button, Card, EmptyState, Spinner, StatTile, Text } from '@/components/ui'
+import { Flame } from '@/components/motion/Flame'
+import { AnimatedNumber, Avatar, Card, EmptyState, PostSkeleton, Text } from '@/components/ui'
+import { TodayHero } from '@/features/home/components/TodayHero'
 import { useProfile } from '@/features/profile/hooks'
 import { StepsCard } from '@/features/steps/components/StepsCard'
 import { CheckinCard } from '@/features/workouts/components/CheckinCard'
-import { useCheckedInToday, useFeed, useMyStreak } from '@/features/workouts/hooks'
+import { useCheckedInToday, useFeed, useMyStreak, useMyWeek } from '@/features/workouts/hooks'
 import { celebrate, STREAK_MILESTONES } from '@/lib/celebrate'
 import { colors, space } from '@/theme'
 
+function greeting(hour: number) {
+  if (hour < 5) return 'Late night'
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
 export function HomeScreen() {
   const { data: profile } = useProfile()
-  const { data: streak } = useMyStreak()
-  const { data: checkedIn } = useCheckedInToday()
+  const { data: streak = 0 } = useMyStreak()
+  const { data: checkedIn = false } = useCheckedInToday()
+  const { data: week } = useMyWeek()
   const { data: feed, isLoading } = useFeed()
-  const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const now = new Date()
+  const firstName = profile?.display_name?.split(' ')[0] ?? 'athlete'
 
   useEffect(() => {
     if (streak && STREAK_MILESTONES.includes(streak)) celebrate()
@@ -27,37 +37,63 @@ export function HomeScreen() {
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
         <View style={{ flex: 1 }}>
-          <Text variant="label" tone="accent">{today}</Text>
-          <Text variant="title">Hey {profile?.display_name ?? 'athlete'}</Text>
+          <Text variant="label" tone="muted">{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</Text>
+          <Text variant="display" style={{ fontSize: 36, lineHeight: 38 }}>
+            {greeting(now.getHours())}, <Text variant="display" tone="accent" style={{ fontSize: 36, lineHeight: 38 }}>{firstName}</Text>
+          </Text>
         </View>
-        <Avatar name={profile?.display_name ?? 'R'} url={profile?.avatar_url} size={44} />
+        <Pressable accessibilityLabel="Profile" onPress={() => router.navigate('/profile')}>
+          <Avatar name={profile?.display_name ?? 'R'} url={profile?.avatar_url} size={44} />
+        </Pressable>
       </View>
 
-      <Animated.View entering={FadeInDown.duration(400)}>
-        <Card accent style={{ gap: space(3) }}>
-          <Text variant="label" tone="accent">Today</Text>
-          <Text variant="heading">{checkedIn ? 'Workout logged. Your squad sees you. ✅' : "You haven't checked in yet."}</Text>
-          {!checkedIn && (
-            <Button title="CHECK IN YOUR WORKOUT" icon={<Ionicons name="camera" size={18} color={colors.accentText} />} onPress={() => router.navigate('/workout')} />
-          )}
-        </Card>
-      </Animated.View>
+      <TodayHero checkedIn={checkedIn} weekDays={week?.days ?? []} goal={profile?.workout_days_per_week ?? 4} restDays={profile?.rest_days ?? []} />
 
       <View style={{ flexDirection: 'row', gap: space(3) }}>
-        <StatTile icon={<Ionicons name="flame" size={22} color={colors.accent} />} value={streak ?? 0} label="day streak" />
-        <StatTile icon={<Ionicons name="barbell" size={22} color={colors.accent} />} value={checkedIn ? '1' : '0'} label="workouts today" />
+        <Card style={{ flex: 1, gap: space(1), padding: space(3.5) }}>
+          <Flame active={streak > 0} size={24} />
+          <AnimatedNumber value={streak} />
+          <Text variant="caption" tone="muted">day streak</Text>
+        </Card>
+        <Card style={{ flex: 1, gap: space(1), padding: space(3.5) }}>
+          <View style={{ height: 38, justifyContent: 'center' }}>
+            <Text variant="label" tone="accent">This week</Text>
+          </View>
+          <AnimatedNumber value={week?.minutes ?? 0} />
+          <Text variant="caption" tone="muted">active minutes</Text>
+        </Card>
+        <Card style={{ flex: 1, gap: space(1), padding: space(3.5) }}>
+          <View style={{ height: 38, justifyContent: 'center' }}>
+            <Text variant="label" tone="accent">Burned</Text>
+          </View>
+          <AnimatedNumber value={week?.calories ?? 0} />
+          <Text variant="caption" tone="muted">kcal est.</Text>
+        </Card>
       </View>
 
       <StepsCard />
 
-      <Text variant="heading">Squad activity</Text>
-      {isLoading && <Spinner />}
-      {feed?.length === 0 && <EmptyState title="No workouts yet" hint="Be the first to check in today." />}
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Text variant="heading">Squad activity</Text>
+        <Text variant="caption" tone="muted">Live</Text>
+      </View>
+      {isLoading && (
+        <View style={{ gap: space(3) }}>
+          <PostSkeleton />
+          <PostSkeleton />
+        </View>
+      )}
+      {feed?.length === 0 && (
+        <Card style={{ borderStyle: 'dashed' }}>
+          <EmptyState title="Quiet in here" hint="Nobody has posted yet today. Be the one who starts it." />
+        </Card>
+      )}
       {feed?.map((c, i) => (
         <Animated.View key={c.id} entering={FadeInDown.delay(Math.min(i, 5) * 60)}>
           <CheckinCard checkin={c} />
         </Animated.View>
       ))}
+      <View style={{ height: space(2), backgroundColor: colors.bg }} />
     </Screen>
   )
 }

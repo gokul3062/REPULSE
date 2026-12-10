@@ -17,7 +17,7 @@ export async function getSquad(id: string): Promise<Squad> {
 export async function listMembers(squadId: string): Promise<SquadMember[]> {
   const { data, error } = await supabase
     .from('squad_members')
-    .select('user_id, role, joined_at, profiles(display_name, avatar_url)')
+    .select('user_id, role, joined_at, profiles!squad_members_user_id_fkey(display_name, avatar_url)')
     .eq('squad_id', squadId)
     .order('joined_at', { ascending: true })
   if (error) throw error
