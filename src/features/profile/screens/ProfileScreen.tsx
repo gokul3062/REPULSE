@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
@@ -8,7 +9,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { PushToggle } from '@/features/notifications/components/PushToggle'
 import { SyncSetup } from '@/features/steps/components/SyncSetup'
 import { errorMessage } from '@/lib/errors'
-import { space } from '@/theme'
+import { colors, space } from '@/theme'
 import { useProfile, useUpdateProfile } from '../hooks'
 
 export function ProfileScreen() {
@@ -45,6 +46,15 @@ export function ProfileScreen() {
         <ErrorText error={update.error ? errorMessage(update.error) : null} />
         <Button title="Save" variant="secondary" loading={update.isPending} onPress={() => update.mutate({ display_name: name.trim(), fitness_goal: goal.trim() || null })} />
       </Card>
+      <View style={{ flexDirection: 'row', gap: space(3) }}>
+        <View style={{ flex: 1 }}>
+          <Button variant="secondary" icon={<Ionicons name="stats-chart" size={16} color={colors.text} />} title="Progress" onPress={() => router.push('/progress')} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button variant="secondary" icon={<Ionicons name="scale-outline" size={16} color={colors.text} />} title="Body weight" onPress={() => router.push({ pathname: '/progress', params: { tab: 'body' } })} />
+        </View>
+      </View>
+      <Button variant="secondary" icon={<Ionicons name="trophy-outline" size={16} color={colors.text} />} title="Personal records" onPress={() => router.push('/progress/records')} />
       <Button variant="secondary" title="Edit training profile" onPress={() => router.push('/onboarding')} />
       <PushToggle />
       <SyncSetup />
