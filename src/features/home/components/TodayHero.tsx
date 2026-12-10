@@ -11,7 +11,7 @@ import { colors, radius, space } from '@/theme'
 import { WeekStrip } from './WeekStrip'
 
 /** Hero: weekly goal ring + today's status + the one primary action. */
-export function TodayHero({ checkedIn, weekDays, goal, restDays }: { checkedIn: boolean; weekDays: string[]; goal: number; restDays: number[] }) {
+export function TodayHero({ checkedIn, weekDays, goal, restDays, todayXp = 0, restToday = false }: { checkedIn: boolean; weekDays: string[]; goal: number; restDays: number[]; todayXp?: number; restToday?: boolean }) {
   const active = useWorkoutSession()
   const done = weekDays.length
   const pct = goal ? Math.min(1, done / goal) : 0
@@ -24,13 +24,20 @@ export function TodayHero({ checkedIn, weekDays, goal, restDays }: { checkedIn: 
           <ProgressRing value={pct} size={92} stroke={9}>
             <Text variant="number" style={{ fontSize: 30, lineHeight: 32 }}>{done}<Text variant="caption" tone="muted">/{goal}</Text></Text>
           </ProgressRing>
-          <View style={{ flex: 1, gap: space(1) }}>
-            <Text variant="label" tone="accent">{checkedIn ? 'Done for today' : active ? 'Workout in progress' : 'Today'}</Text>
+          <View style={{ flex: 1, minWidth: 0, gap: space(1) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), flexWrap: 'wrap' }}>
+              <Text variant="label" tone="accent">{checkedIn ? 'Done for today' : active ? 'Workout in progress' : restToday ? 'Rest day' : 'Today'}</Text>
+              {todayXp > 0 && (
+                <View style={{ borderRadius: radius.pill, backgroundColor: colors.accent, paddingHorizontal: space(2), paddingVertical: 1 }}>
+                  <Text variant="label" tone="onAccent" style={{ letterSpacing: 0.4 }}>+{todayXp} XP</Text>
+                </View>
+              )}
+            </View>
             <Text variant="display" style={{ fontSize: 34, lineHeight: 34 }}>
-              {checkedIn ? 'Proof posted.' : active ? 'Finish strong.' : 'Show up today.'}
+              {checkedIn ? 'Proof posted.' : active ? 'Finish strong.' : restToday ? 'Recover well.' : 'Show up today.'}
             </Text>
             <Text variant="caption" tone="muted">
-              {done >= goal ? 'Weekly goal smashed 🔥' : `${goal - done} more ${goal - done === 1 ? 'workout' : 'workouts'} to hit your weekly goal`}
+              {done >= goal ? 'Weekly goal smashed 🔥' : `${goal - done} of ${goal} left this week`}
             </Text>
           </View>
         </View>

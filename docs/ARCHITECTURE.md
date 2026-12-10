@@ -81,6 +81,7 @@ Implemented = in `supabase/migrations`. Planned tables are added module by modul
 | notifications / notification_preferences | `push_subscriptions` | 🟡 push only – Step 12 |
 | health_connections | `sync_tokens` | 🟡 – Step 8 |
 | audit_logs / reports | — | ⏳ Step 13 |
+| engagement (XP, missions, freezes, nudges) | `mission_claims`, `streak_freezes`, `nudges` + RPCs `my_progression`, `daily_missions`, `streak_status`, `use_streak_freeze`, `current_streak_with_freezes`, `squad_pulse`, `send_nudge`, `unread_nudges`, `dismiss_nudges`, `squad_week_goal`, `recovery_insight` | ✅ `20260108000000_engagement.sql`, e2e `scripts/e2e/engagement.mjs`; XP is derived from activity, never client-written |
 
 Conventions: UUID PKs, FKs with explicit `on delete`, `created_at`/`updated_at` in UTC (`timestamptz`), soft delete via `deleted_at` where content is user-generated, RLS on every table, grants explicit.
 
