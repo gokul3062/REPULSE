@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Screen } from '@/components/layout/Screen'
 import { Flame } from '@/components/motion/Flame'
+import { Lottie } from '@/components/motion/Lottie'
 import { AnimatedNumber, Avatar, Card, EmptyState, PostSkeleton, Text } from '@/components/ui'
 import { TodayHero } from '@/features/home/components/TodayHero'
 import { useProfile } from '@/features/profile/hooks'
@@ -51,7 +52,7 @@ export function HomeScreen() {
 
       <View style={{ flexDirection: 'row', gap: space(3) }}>
         <Card style={{ flex: 1, gap: space(1), padding: space(3.5) }}>
-          <Flame active={streak > 0} size={24} />
+          {streak > 0 ? <Lottie name="streak" size={38} /> : <Flame active={false} size={24} />}
           <AnimatedNumber value={streak} />
           <Text variant="caption" tone="muted">day streak</Text>
         </Card>
@@ -85,6 +86,7 @@ export function HomeScreen() {
       )}
       {feed?.length === 0 && (
         <Card style={{ borderStyle: 'dashed' }}>
+          <Lottie name="empty" width={220} height={96} style={{ alignSelf: 'center', marginTop: space(4) }} />
           <EmptyState title="Quiet in here" hint="Nobody has posted yet today. Be the one who starts it." />
         </Card>
       )}

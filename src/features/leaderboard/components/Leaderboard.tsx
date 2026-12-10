@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
+import { Lottie } from '@/components/motion/Lottie'
 import { Avatar, Card, EmptyState, Segmented, Spinner, Text } from '@/components/ui'
 import { colors, radius, space } from '@/theme'
 import { useLeaderboard } from '../hooks'
@@ -32,7 +32,7 @@ export function Leaderboard({ squadId }: { squadId: string }) {
             const place = idx === 1 ? 1 : idx === 0 ? 2 : 3
             return (
               <View key={r.user_id} style={{ flex: 1, alignItems: 'center', gap: space(1.5) }}>
-                {place === 1 && <Ionicons name="trophy" size={20} color={colors.accent} />}
+                {place === 1 && <Lottie name="trophy" size={56} loop={false} style={{ marginBottom: -space(2) }} />}
                 <Avatar name={r.display_name} url={r.avatar_url} size={place === 1 ? 60 : 48} />
                 <Text variant="caption" numberOfLines={1}>{r.display_name}</Text>
                 <View style={{ width: '100%', height: place === 1 ? 92 : place === 2 ? 70 : 56, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, backgroundColor: place === 1 ? colors.accent : colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
