@@ -65,7 +65,7 @@ export function useMyWeek() {
 function useInvalidateWorkoutData() {
   const qc = useQueryClient()
   return () => {
-    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['week'], ['squads'], ['leaderboard']]) qc.invalidateQueries({ queryKey: key })
+    for (const key of [workoutKeys.feed, ['streak'], ['checked-in-today'], ['week'], ['squads'], ['leaderboard'], ['engagement'], ['progress'], ['muscle-stats'], ['muscle-exercises']]) qc.invalidateQueries({ queryKey: key })
   }
 }
 
@@ -102,7 +102,7 @@ export function useCreateCheckin() {
       qc.invalidateQueries({ queryKey: ['checked-in-today'] })
       qc.invalidateQueries({ queryKey: ['squads'] })
       qc.invalidateQueries({ queryKey: ['leaderboard'] })
-      qc.invalidateQueries({ queryKey: ['week'] })
+      for (const key of [['week'], ['engagement'], ['progress'], ['muscle-stats'], ['muscle-exercises']]) qc.invalidateQueries({ queryKey: key })
     },
   })
 }
