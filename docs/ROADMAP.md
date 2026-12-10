@@ -18,7 +18,8 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | 10 | Test everything myself with multiple test accounts (local Supabase) | ✅ | `npm run test:e2e` (67 checks) + per-module `scripts/e2e/*.mjs` |
 | 11 | Check every screen at iPhone size; fix clipped content / tab bar | ✅ | custom tab bar; ongoing per module |
 | 12 | Commit + push after tasks when >100 changes | ✅ | standing rule |
-| 13 | Run DB migrations myself | 🔨 | 2–3 applied to hosted; 4 waiting on owner (auto-mode blocked prod change) |
+| 13 | Run DB migrations myself | ✅ | 1–4 applied to hosted (4 on 2026-12-10, owner asked); each new wave migration gets applied after it merges |
+| 21 | Web review of what squad-fitness users need / what apps lack (user reviews) → plan → build | 🔨 | research running; results become wave 2/3 items |
 | 14 | GitHub: different account for this repo | ✅ | repo-local remote + keychain per path |
 | 15 | Ideas from open-source fitness apps (Feeel, LiftLog, wger, MediLog, Flexify) | 🔨 | PRs, plans/templates, guided workouts, body weight (in build) |
 | 16 | Build the complete product — every feature in the master spec, no pauses | 🔨 | waves below |
@@ -39,7 +40,7 @@ Status: ✅ done · 🔨 in progress · ⏳ queued. Updated as each module merge
 | F · Chat extras | replies, reactions, images, read receipts, typing | ⏳ wave 2 |
 | G · GPS & maps | run/walk/ride route tracking, pace/splits, free map tiles | ⏳ wave 2 |
 | W · Session pro | last-time prefill, −/+ steppers, RIR, inline PR badges, sticky rest bar ±15s, warm-up sets, plate math, timed sets, keep-awake, edit saved session, volume bar, 3-face session rating | ⏳ wave 2 |
-| M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | ⏳ wave 2 |
+| M · Muscle map | own front/back body SVG; balance (volume), fatigue/recovery, days since trained; recovery card on Home | 🔨 started early (standalone) |
 | K · Nutrition | macro goals, food diary, Open Food Facts barcode lookup, BMR/TDEE (Mifflin–St Jeor) | ⏳ wave 3 |
 | N · Notifications | in-app centre, preferences, triggers, push | ⏳ wave 3 |
 | H · Admin | users, squads, reports moderation, settings, stats | ⏳ wave 3 |
